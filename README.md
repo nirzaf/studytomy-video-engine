@@ -31,3 +31,26 @@ VENV_PY="$HOME/.venvs/studytomy-video-engine/bin/python"
 "$VENV_PY" -m orchestrator.cli inspect output/math-y5-understanding-angles/production/output.mp4 \
   --captions output/math-y5-understanding-angles/production/captions.vtt
 ```
+
+## Precision geometry and Daytona Spot rendering
+
+Use [the cylinder example](lessons/cylinder.json) and the
+[geometry guide](backends/blender/README.md) for local setup, scene options
+and CAD exports. Ordinary lessons do not require Blender or SolidCraft.
+
+To run a paid production job with [Daytona Spot](https://www.daytona.io/docs/en/gpu-sandboxes/),
+install uv and use an active Windows Daytona v0 API key profile or set DAYTONA_API_KEY.
+Run from the repository root.
+
+```sh
+uv run --python 3.12 scripts/daytona_spot.py lessons/cylinder.json
+```
+
+The runner requests one Spot RTX 4090 or L40S and checks the response before
+uploading the selected lesson and engine source files. It has no on-demand
+fallback. The GPU accelerates Blender Cycles. The job uses Kokoro for speech,
+raylib for composition and FFmpeg for encoding. It downloads a SHA-256
+verified package into output/<lesson-id>/studytomy-<job-id>/ and requests
+deletion in a finally block. A 20-minute sandbox TTL limits orphaned runs.
+Spot eviction can discard unfinished work. If the process is interrupted,
+check the printed sandbox name with `daytona-v0 list` before retrying.

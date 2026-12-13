@@ -8,20 +8,35 @@ from pathlib import Path
 from typing import Any
 
 from orchestrator import __version__
+from orchestrator.geometry import BLENDER_SCRIPT, assets_complete
 from orchestrator.validator import REPO_ROOT
 
 PALETTE_PATH = REPO_ROOT / "assets" / "branding" / "palette.json"
 
 
-def compute_cache_key(lesson: dict[str, Any], preset: str) -> str:
+def compute_cache_key(
+    lesson: dict[str, Any], preset: str, mock_tts: bool = False,
+    tools: dict[str, str] | None = None, keep_frames: bool = False,
+    renderer: Path | None = None,
+) -> str:
     """Compute a deterministic SHA-256 content-addressed cache key."""
     palette_bytes = PALETTE_PATH.read_bytes() if PALETTE_PATH.is_file() else b""
     payload = {
         "orchestrator_version": __version__,
         "preset": preset,
         "lesson": lesson,
+        "mock_tts": mock_tts,
+        "keep_frames": keep_frames,
         "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),
     }
+    if renderer:
+        payload["renderer"] = hashlib.sha256(renderer.read_bytes()).hexdigest()
+    if tools:
+        payload["cuda"] = os.environ.get("STUDYTOMY_CUDA") == "1"
+        payload["tools"] = {key: (exe, Path(exe).stat().st_mtime_ns) for key, exe in tools.items()}
+        payload["geometry"] = hashlib.sha256(
+            BLENDER_SCRIPT.read_bytes() + Path(__file__).with_name("geometry.py").read_bytes()
+        ).hexdigest()
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(canonical).hexdigest()[:16]
 
@@ -38,6 +53,9 @@ def get_cached_manifest(output_dir: Path, cache_key: str) -> dict[str, Any] | No
         return None
     if manifest.get("cache_key") != cache_key:
         return None
+    for sid, views in manifest.get("geometry_views", {}).items():
+        if not assets_complete(output_dir / "geometry" / sid, views):
+            return None
     return manifest
 
 

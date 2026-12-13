@@ -73,6 +73,7 @@ enum class SceneType {
     CirculatorySystem,
     BloodVessels,
     AnimalCirculation,
+    PrecisionGeometry,
     BarChart,
     MisconceptionBuster
 };
@@ -203,6 +204,8 @@ struct SceneSpec {
     CirculatoryParams circulatory;
     BloodVesselsParams bloodVessels;
     AnimalCirculationParams animalCirculation;
+    std::string geometryDir, geometryLabel, geometryFormula, geometryResult;
+    int geometryViews{1};
     BarChartParams barChart;
     MisconceptionParams misconception;
 };

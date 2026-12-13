@@ -37,6 +37,7 @@
             "type": "string",
             "enum": [
               "title_card",
+              "precision_geometry",
               "angle_animation",
               "number_line",
               "fraction_visual",

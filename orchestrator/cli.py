@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from orchestrator.cache import compute_cache_key, get_cached_manifest, publish_artifacts_atomic
+from orchestrator.geometry import prepare_geometry, resolve_tools
 from orchestrator.inspector import inspect_media
 from orchestrator.renderer import (
     encode_mp4_with_ffmpeg,
@@ -41,7 +42,9 @@ def run_render_job(
     mock_tts: bool = False,
 ) -> dict[str, Any]:
     lesson = load_and_validate_lesson(lesson_path)
-    cache_key = compute_cache_key(lesson, preset)
+    tools = resolve_tools(lesson)
+    renderer_bin = find_renderer_binary(renderer_override)
+    cache_key = compute_cache_key(lesson, preset, mock_tts, tools, keep_frames, renderer_bin)
     final_dir = REPO_ROOT / "output" / lesson["id"] / preset
 
     if not no_cache:
@@ -50,7 +53,6 @@ def run_render_job(
             cached["cache_hit"] = True
             return cached
 
-    renderer_bin = find_renderer_binary(renderer_override)
     job_parent = _get_staging_parent()
     staging_dir = Path(tempfile.mkdtemp(prefix=f"{lesson['id']}-{preset}-", dir=str(job_parent)))
 
@@ -65,6 +67,9 @@ def run_render_job(
 
         # 2. Compile deterministic timeline + captions.vtt
         timeline = compile_timeline(lesson, narration, preset=preset)
+        geometry_start = time.perf_counter()
+        prepare_geometry(timeline, staging_dir, tools)
+        geometry_ms = round((time.perf_counter() - geometry_start) * 1000, 2)
         timeline_path = staging_dir / "compiled_timeline.json"
         timeline_path.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
         vtt_path = write_webvtt(narration.cues, staging_dir / "captions.vtt")
@@ -112,6 +117,10 @@ def run_render_job(
             "preset": preset,
             "cache_key": cache_key,
             "cache_hit": False,
+            "mock_tts": narration.mocked,
+            "geometry_tools": tools,
+            "geometry_views": {s["id"]: s["params"]["views"] for s in timeline["scenes"]
+                               if s["type"] == "precision_geometry"},
             "platform": {
                 "system": platform.system(),
                 "release": platform.release(),
@@ -119,6 +128,7 @@ def run_render_job(
             },
             "timings_ms": {
                 "tts": tts_ms,
+                "geometry": geometry_ms,
                 "render": render_metrics,
                 "encode_or_pipeline": encode_ms,
                 "total_wall": wall_ms,
@@ -131,6 +141,8 @@ def run_render_job(
                 "narration": str(final_dir / "narration.wav"),
             },
         }
+        if tools:
+            manifest["artifacts"]["geometry"] = str(final_dir / "geometry")
         (staging_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
         to_publish = [
@@ -140,6 +152,8 @@ def run_render_job(
             "narration.wav",
             "manifest.json",
         ]
+        if tools:
+            to_publish.append("geometry")
         if keep_frames:
             to_publish.append("frames")
 

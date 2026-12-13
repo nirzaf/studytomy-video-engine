@@ -220,7 +220,7 @@ void DrawSlideChrome(
         TextAlign::Left
     );
     if (!subjectYear.empty()) {
-        const float pillW = 280.0f * scale;
+        const float pillW = 350.0f * scale;
         const float pillH = 44.0f * scale;
         const Rectangle pill{w - marginX - pillW, 34.0f * scale, pillW, pillH};
         DrawRoundedCard(pill, 0.45f, brand::NAVY_SECONDARY, brand::WithAlpha(brand::PURE_WHITE, 90), 1.5f * scale);

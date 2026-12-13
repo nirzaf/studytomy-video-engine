@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,9 @@ def validate_lesson_dict(data: dict[str, Any]) -> dict[str, Any]:
         seen_ids.add(sid)
 
         stype = scene["type"]
+        if stype == "precision_geometry":
+            if not all(math.isfinite(v) for key, v in scene["dimensions"].items() if key != "unit"):
+                raise LessonValidationError(f"Scene '{sid}': dimensions must be finite.")
         if stype == "number_line" and "numberLine" in scene:
             nl = scene["numberLine"]
             if nl["max"] <= nl["min"]:

@@ -238,13 +238,13 @@ void RenderHeartChambersMode(
     DrawAlignedText(fonts.bold, "From Body", {panel.x + 30.0f * scale, cy - 152.0f * scale, 210.0f * scale, 30.0f * scale}, 22.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
 
     DrawArrow({rightSide.x + rightSide.width * 0.5f, rightSide.y - 6.0f * scale}, {rightSide.x + rightSide.width * 0.5f, panel.y + 54.0f * scale}, 7.0f * scale, 20.0f * scale, brand::BRAND_ORANGE);
-    DrawAlignedText(fonts.bold, "To Lungs (pick up O2)", {rightSide.x - 30.0f * scale, panel.y + 18.0f * scale, rightSide.width + 60.0f * scale, 30.0f * scale}, 21.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
+    DrawAlignedText(fonts.bold, "To Lungs (O2)", {rightSide.x - 10.0f * scale, panel.y + 18.0f * scale, rightSide.width + 10.0f * scale, 30.0f * scale}, 21.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
 
     DrawArrow({leftSide.x + leftSide.width + 110.0f * scale, cy - 110.0f * scale}, {leftSide.x + leftSide.width - 12.0f * scale, cy - 110.0f * scale}, 7.0f * scale, 20.0f * scale, brand::BRAND_RED);
     DrawAlignedText(fonts.bold, "From Lungs", {leftSide.x + leftSide.width + 18.0f * scale, cy - 152.0f * scale, 200.0f * scale, 30.0f * scale}, 22.0f * scale, brand::BRAND_RED, TextAlign::Center);
 
     DrawArrow({leftSide.x + leftSide.width * 0.5f, leftSide.y - 6.0f * scale}, {leftSide.x + leftSide.width * 0.5f, panel.y + 54.0f * scale}, 8.0f * scale, 22.0f * scale, brand::BRAND_RED);
-    DrawAlignedText(fonts.bold, "To Body (high pressure)", {leftSide.x - 10.0f * scale, panel.y + 18.0f * scale, leftSide.width + 40.0f * scale, 30.0f * scale}, 21.0f * scale, brand::BRAND_RED, TextAlign::Center);
+    DrawAlignedText(fonts.bold, "To Body (High P)", {leftSide.x, panel.y + 18.0f * scale, leftSide.width + 20.0f * scale, 30.0f * scale}, 21.0f * scale, brand::BRAND_RED, TextAlign::Center);
 
     // Animated cells circulating inside the chambers
     for (int i = 0; i < 4; ++i) {
@@ -255,8 +255,8 @@ void RenderHeartChambersMode(
     }
 
     // Bottom wall thickness note
-    DrawRoundedCard(Rectangle{panel.x + 80.0f * scale, panel.y + panel.height - 74.0f * scale, panel.width - 160.0f * scale, 52.0f * scale}, 0.25f, brand::PURE_WHITE, brand::BRAND_NAVY, 2.0f * scale);
-    DrawAlignedText(fonts.bold, "Note: The left side has a thicker muscular wall to pump blood to the whole body.", {panel.x + 96.0f * scale, panel.y + panel.height - 61.0f * scale, panel.width - 192.0f * scale, 28.0f * scale}, 22.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
+    DrawRoundedCard(Rectangle{panel.x + 36.0f * scale, panel.y + panel.height - 74.0f * scale, panel.width - 72.0f * scale, 52.0f * scale}, 0.25f, brand::PURE_WHITE, brand::BRAND_NAVY, 2.0f * scale);
+    DrawAlignedText(fonts.bold, "Note: The left side has a thicker muscular wall to pump blood to the whole body.", {panel.x + 52.0f * scale, panel.y + panel.height - 60.0f * scale, panel.width - 104.0f * scale, 28.0f * scale}, 20.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
 
     // Info & Hint cards
     DrawAlignedText(fonts.bold, "TWO SIDES OF THE HEART", {infoCard.x + 32.0f * scale, infoCard.y + 26.0f * scale, infoCard.width - 64.0f * scale, 30.0f * scale}, 22.0f * scale, brand::BRAND_ORANGE, TextAlign::Left);

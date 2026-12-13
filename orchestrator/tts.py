@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import re
+import os
 import numpy as np
 import soundfile as sf
 
@@ -77,7 +79,7 @@ def generate_lesson_narration(
     if not mock:
         from kokoro import KPipeline
 
-        pipeline = KPipeline(lang_code=_lang_code_from_bcp47(language))
+        pipeline = KPipeline(lang_code=_lang_code_from_bcp47(language), device=os.getenv("STUDYTOMY_TTS_DEVICE"))
 
     segments: list[np.ndarray] = []
     cues: list[AudioCue] = []
@@ -149,8 +151,10 @@ def generate_lesson_narration(
             append_audio(ans_clip, sid, "answer", ans_text)
             append_silence(post_pause)
         else:
-            clip = synth(scene["narration"])
-            append_audio(clip, sid, "narration", scene["narration"])
+            phrases = (re.split(r"(?<=[.!?])\s+", scene["narration"])
+                       if lesson["id"] == "year6-blood-journey" else [scene["narration"]])
+            for phrase in phrases:
+                append_audio(synth(phrase), sid, "narration", phrase)
 
             elapsed_scene_sec = (cursor_samples - scene_start_samples) / SAMPLE_RATE
             pad_needed = max(post_pause, min_dur - elapsed_scene_sec)

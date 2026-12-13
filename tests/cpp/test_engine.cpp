@@ -102,6 +102,19 @@ void TestTimelineAndFrameClock() {
     TEST_ASSERT(f2.has_value() && f2->scene->id == "s2");
     TEST_ASSERT(std::abs(f2->normalizedProgress - 0.5f) < 1e-4f);
 
+    const std::string cadJson = R"({
+      "schemaVersion": 1, "id": "cad-test", "title": "Solid",
+      "video": {"width": 960, "height": 540, "fps": 30}, "totalDuration": 2,
+      "scenes": [{"id":"cad","type":"precision_geometry","startTime":0,"endTime":2,
+                  "params":{"views":45,"label":"dimensions","formula":"volume","result":"result"}}]
+    })";
+    auto cad = LoadCompiledTimelineFromString(cadJson);
+    TEST_ASSERT(cad.ok && cad.timeline.scenes[0].type == SceneType::PrecisionGeometry);
+    TEST_ASSERT(cad.timeline.scenes[0].geometryViews == 45);
+    auto unsafe = cadJson;
+    unsafe.replace(unsafe.find("\"cad\""), 5, "\"../cad\"");
+    TEST_ASSERT(!LoadCompiledTimelineFromString(unsafe).ok);
+
     const std::string bioJson = R"({
       "schemaVersion": 1,
       "id": "bio-test",

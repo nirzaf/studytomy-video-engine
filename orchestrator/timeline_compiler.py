@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from orchestrator.geometry import geometry_params
 from orchestrator.tts import AudioCue, NarrationResult
 from orchestrator.validator import validate_timeline_dict
 
@@ -89,6 +90,8 @@ def compile_timeline(
                 "badgeText": scene.get("badgeText", ""),
                 "bullets": scene.get("bullets", []),
             }
+        elif stype == "precision_geometry":
+            params = geometry_params(scene, video_cfg["fps"], end_time - start_time)
         elif stype == "angle_animation":
             anim_cfg = scene.get("animation", {})
             easing = anim_cfg.get("easing", easing)

@@ -1,6 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://studytomy.local/schemas/lesson.schema.json",
+  "$defs": {
+    "mm": {"type": "number", "minimum": 0.01, "maximum": 10000},
+    "angleAnimation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
+        "to": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
+        "easing": { "type": "string", "enum": ["linear", "easeIn", "easeOut", "easeInOut"] },
+        "showProtractor": { "type": "boolean" },
+        "showRightAngleSquare": { "type": "boolean" },
+        "label": { "type": "string", "maxLength": 200 },
+        "hint": { "type": "string", "maxLength": 240 }
+      }
+    }
+  },
   "title": "Studytomy Declarative Lesson Specification",
   "type": "object",
   "additionalProperties": false,
@@ -60,12 +76,36 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "type", "narration"],
+        "if": {"properties": {"type": {"const": "precision_geometry"}}},
+        "then": {
+          "required": ["backend", "model", "dimensions"],
+          "properties": {
+            "animation": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "renderer": {"const": "blender"},
+                "rotate": {"type": "boolean"},
+                "showDimensions": {"type": "boolean"}
+              }
+            }
+          },
+          "if": {"properties": {"model": {"const": "cylinder"}}},
+          "then": {"properties": {"dimensions": {"required": ["radius"], "maxProperties": 3}}},
+          "else": {"properties": {"dimensions": {"required": ["length", "width"], "maxProperties": 4}}}
+        },
+        "else": {
+          "properties": {
+            "backend": false, "model": false, "dimensions": false,
+            "animation": {"$ref": "#/$defs/angleAnimation"}
+          }
+        },
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
           "type": {
             "type": "string",
             "enum": [
               "title_card",
+              "precision_geometry",
               "angle_animation",
               "number_line",
               "fraction_visual",
@@ -97,17 +137,18 @@
             "maxItems": 6,
             "items": { "type": "string", "maxLength": 140 }
           },
-          "animation": {
-            "type": "object",
-            "additionalProperties": false,
+          "backend": {"const": "solidcraft"},
+          "model": {"enum": ["cylinder", "box"]},
+          "animation": {"type": "object"},
+          "dimensions": {
+            "type": "object", "additionalProperties": false,
+            "required": ["unit", "height"],
             "properties": {
-              "from": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
-              "to": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
-              "easing": { "type": "string", "enum": ["linear", "easeIn", "easeOut", "easeInOut"] },
-              "showProtractor": { "type": "boolean" },
-              "showRightAngleSquare": { "type": "boolean" },
-              "label": { "type": "string", "maxLength": 200 },
-              "hint": { "type": "string", "maxLength": 240 }
+              "unit": {"const": "mm"},
+              "height": {"$ref": "#/$defs/mm"},
+              "radius": {"$ref": "#/$defs/mm"},
+              "length": {"$ref": "#/$defs/mm"},
+              "width": {"$ref": "#/$defs/mm"}
             }
           },
           "numberLine": {

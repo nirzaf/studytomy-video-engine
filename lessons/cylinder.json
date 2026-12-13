@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "volume-of-a-cylinder",
+  "title": "Volume of a cylinder",
+  "subject": "Mathematics",
+  "year": 9,
+  "scenes": [
+    {
+      "id": "measure",
+      "type": "precision_geometry",
+      "backend": "solidcraft",
+      "model": "cylinder",
+      "dimensions": {"radius": 30, "height": 100, "unit": "mm"},
+      "animation": {"renderer": "blender", "rotate": true, "showDimensions": true},
+      "title": "Base area times height",
+      "narration": "Multiply pi by thirty squared, then by one hundred. That's about two hundred and eighty-three thousand cubic millimetres."
+    }
+  ]
+}

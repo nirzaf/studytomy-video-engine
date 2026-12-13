@@ -1,4 +1,5 @@
 #include "engine/scene_renderer.hpp"
+#include "engine/graphics/primitives.hpp"
 #include "engine/animation/timeline.hpp"
 #include "engine/components/biology/animal_circulation_scene.hpp"
 #include "engine/components/biology/blood_vessels_scene.hpp"
@@ -17,6 +18,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <vector>
@@ -35,12 +37,24 @@ void DrawSceneFrame(
     const ActiveSceneFrame& active,
     const FontSet& fonts,
     int width,
-    int height
+    int height,
+    Texture2D geometry
 ) {
     switch (active.scene->type) {
         case SceneType::TitleCard:
         case SceneType::RecapCard:
             RenderTitleOrRecapScene(timeline, active, fonts, width, height);
+            if (active.scene->type == SceneType::TitleCard && timeline.id == "year6-blood-journey" && geometry.id) {
+                const float k = width / 1920.f;
+                for (int i = 0; i < 5; ++i) {
+                    float size = (i == 0 ? 520 : 65 + i * 23) * k;
+                    float phase = float(active.localTime) * 0.84f + i * 2.4f;
+                    float x = (i == 0 ? 1510.f : 1330.f + 105*i) + 42*std::sin(phase);
+                    float y = (i == 0 ? 490.f : (i%2 ? 860.f : 140.f)) + 38*std::cos(phase);
+                    DrawTexturePro(geometry, {0,0,float(geometry.width),float(geometry.height)},
+                                   {x*k,y*k,size,size},{size/2,size/2},phase*12,WHITE);
+                }
+            }
             break;
         case SceneType::AngleAnimation:
             RenderAngleScene(timeline, active, fonts, width, height);
@@ -66,6 +80,33 @@ void DrawSceneFrame(
         case SceneType::AnimalCirculation:
             RenderAnimalCirculationScene(timeline, active, fonts, width, height);
             break;
+        case SceneType::PrecisionGeometry: {
+            const auto& scene = *active.scene;
+            const float k = width / 1920.0f;
+            const float progress = static_cast<float>((scene.startTime + active.localTime) / timeline.totalDuration);
+            DrawSlideChrome(width, height, fonts, timeline.title, scene.title,
+                            timeline.subject + "  •  Year " + std::to_string(timeline.year), progress);
+            const float side = std::min(820*k, height - 240*k);
+            const float mid = height * 0.5f + 28*k;
+            DrawRoundedCard({76*k, mid-side/2, 920*k, side}, 0.05f, brand::PALE_BLUE, brand::PALE_BLUE, k);
+            DrawTexturePro(geometry, {0, 0, float(geometry.width), float(geometry.height)},
+                           {536*k-side/2, mid-side/2, side, side}, {0,0}, 0, WHITE);
+            const auto line = [&](const std::string& text, float dy, float size, Rgba color) {
+                const float measured = MeasureEngineText(fonts.bold, text, size*k, k).x;
+                const float fit = std::min(1.0f, 740*k/std::max(1.0f, measured));
+                DrawAlignedText(fonts.bold, text, {1050*k, mid+dy*k, 780*k, 90*k},
+                                size*k*fit, color, TextAlign::Center, k*fit);
+            };
+            line("VOLUME", -250, 36, brand::BRAND_RED);
+            line(scene.geometryFormula, -150, 76, brand::BRAND_NAVY);
+            line(scene.geometryLabel, -30, 42, brand::BRAND_NAVY);
+            if (active.normalizedProgress >= 0.58f) {
+                DrawRoundedCard({1050*k, mid+110*k, 780*k, 145*k}, 0.15f,
+                                brand::SOFT_PEACH, brand::BRAND_ORANGE, 3*k);
+                line(scene.geometryResult, 137, 56, brand::BRAND_NAVY);
+            }
+            break;
+        }
         case SceneType::BarChart:
             RenderBarChartScene(timeline, active, fonts, width, height);
             break;
@@ -167,14 +208,40 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
     frameTimesMs.reserve(static_cast<std::size_t>(frameCount));
     const auto renderStart = std::chrono::steady_clock::now();
 
+    Texture2D geometry{};
+    std::string loadedView;
     for (int frameIdx = 0; frameIdx < frameCount; ++frameIdx) {
         const auto fStart = std::chrono::steady_clock::now();
         const double t = TimelineEvaluator::FrameTime(frameIdx, fps);
         const auto active = evaluator.EvaluateAt(t);
 
+        if (active && active->scene->type == SceneType::TitleCard && timeline.id == "year6-blood-journey" && std::filesystem::exists("cells/0.png")) {
+            if (geometry.id) UnloadTexture(geometry);
+            geometry = LoadTexture(("cells/" + std::to_string(frameIdx % 60) + ".png").c_str());
+            SetTextureFilter(geometry, TEXTURE_FILTER_BILINEAR);
+            loadedView.clear();
+        }
+        if (active && active->scene->type == SceneType::PrecisionGeometry) {
+            const auto& scene = *active->scene;
+            const int view = std::min(scene.geometryViews - 1, int(active->localTime * fps + 0.5));
+            const auto file = (std::filesystem::path(scene.geometryDir) / (std::to_string(view) + ".png")).string();
+            if (file != loadedView) {
+                if (geometry.id) UnloadTexture(geometry);
+                geometry = LoadTexture(file.c_str());
+                if (!geometry.id) {
+                    UnloadEngineFonts(fonts);
+                    UnloadRenderTexture(target);
+                    CloseWindow();
+                    summary.error = "Cannot load Blender view: " + file;
+                    return summary;
+                }
+                SetTextureFilter(geometry, TEXTURE_FILTER_BILINEAR);
+                loadedView = file;
+            }
+        }
         BeginTextureMode(target);
         if (active.has_value()) {
-            DrawSceneFrame(timeline, *active, fonts, width, height);
+            DrawSceneFrame(timeline, *active, fonts, width, height, geometry);
         } else {
             ClearBackground(Color{brand::WARM_WHITE.r, brand::WARM_WHITE.g, brand::WARM_WHITE.b, 255});
         }
@@ -226,6 +293,7 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
         std::fflush(stdout);
     }
 
+    if (geometry.id) UnloadTexture(geometry);
     const auto renderEnd = std::chrono::steady_clock::now();
     UnloadEngineFonts(fonts);
     UnloadRenderTexture(target);

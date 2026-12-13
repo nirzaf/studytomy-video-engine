@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <fstream>
+#include <filesystem>
 #include <nlohmann/json.hpp>
 #include <sstream>
 
@@ -89,6 +90,10 @@ bool ParseSceneType(const std::string& value, SceneType& out) {
         out = SceneType::AnimalCirculation;
         return true;
     }
+    if (value == "precision_geometry") {
+        out = SceneType::PrecisionGeometry;
+        return true;
+    }
     if (value == "bar_chart") {
         out = SceneType::BarChart;
         return true;
@@ -127,7 +132,13 @@ LoadResult LoadCompiledTimelineFromFile(const std::string& path) {
     }
     std::ostringstream ss;
     ss << in.rdbuf();
-    return LoadCompiledTimelineFromString(ss.str());
+    auto result = LoadCompiledTimelineFromString(ss.str());
+    for (auto& scene : result.timeline.scenes) {
+        if (scene.type == SceneType::PrecisionGeometry) {
+            scene.geometryDir = (std::filesystem::path(path).parent_path() / "geometry" / scene.id).string();
+        }
+    }
+    return result;
 }
 
 LoadResult LoadCompiledTimelineFromString(const std::string& jsonText) {
@@ -355,6 +366,17 @@ LoadResult LoadCompiledTimelineFromString(const std::string& jsonText) {
                 ValidateIntField(params, "activeAnimal", scene.animalCirculation.activeAnimal, false);
                 ValidateStringField(params, "label", scene.animalCirculation.label, false);
                 ValidateStringField(params, "hint", scene.animalCirculation.hint, false);
+                break;
+            }
+            case SceneType::PrecisionGeometry: {
+                if (scene.id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos ||
+                    !ValidateIntField(params, "views", scene.geometryViews, true) ||
+                    scene.geometryViews < 1 || scene.geometryViews > 120 ||
+                    !ValidateStringField(params, "label", scene.geometryLabel, true) ||
+                    !ValidateStringField(params, "formula", scene.geometryFormula, true) ||
+                    !ValidateStringField(params, "result", scene.geometryResult, true)) {
+                    return LoadResult{false, {}, "Invalid precision geometry: " + scene.id};
+                }
                 break;
             }
             case SceneType::BarChart: {
