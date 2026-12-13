@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "math-y5-fractions-and-numberline",
+  "title": "Number Lines, Fractions & Graphs",
+  "subject": "Mathematics",
+  "year": 5,
+  "theme": "studytomy",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "kokoro",
+    "language": "en-GB",
+    "name": "bf_emma",
+    "speed": 0.90
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "title_card",
+      "title": "Number Lines, Fractions & Graphs",
+      "heading": "Visualising Numbers",
+      "subheading": "Number lines, equal parts, and linear graphs",
+      "badgeText": "Mathematics  •  Year 5",
+      "narration": "Let us see how number lines, fractions, and straight-line graphs connect together.",
+      "minDurationSeconds": 3.5
+    },
+    {
+      "id": "jumps",
+      "type": "number_line",
+      "title": "Counting Equal Jumps",
+      "narration": "Starting at two, three equal jumps of two take us smoothly to eight on the number line.",
+      "minDurationSeconds": 5.0,
+      "numberLine": {
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "start": 2,
+        "jumpDelta": 2,
+        "jumpCount": 3,
+        "label": "2 + (3 × 2) = 8",
+        "hint": "Each orange arc represents adding 2 along the number line."
+      }
+    },
+    {
+      "id": "three-quarters",
+      "type": "fraction_visual",
+      "title": "Understanding Three Quarters",
+      "narration": "When one whole is split into four equal parts and three parts are shaded, that represents three quarters.",
+      "minDurationSeconds": 5.0,
+      "fraction": {
+        "numerator": 3,
+        "denominator": 4,
+        "showCircle": true,
+        "label": "3 equal parts shaded out of 4 equal parts in total.",
+        "hint": "The bottom number (4) is the denominator; the top number (3) is the numerator."
+      }
+    },
+    {
+      "id": "linear-graph",
+      "type": "graph_plot",
+      "title": "Plotting y = 2x + 1",
+      "narration": "On this coordinate grid, y equals two x plus one passes through the point two, five.",
+      "minDurationSeconds": 5.0,
+      "graph": {
+        "minX": -2,
+        "maxX": 5,
+        "minY": -2,
+        "maxY": 10,
+        "slope": 2,
+        "intercept": 1,
+        "highlightX": 2,
+        "equationLabel": "y = 2x + 1",
+        "hint": "When x = 2, y = 2(2) + 1 = 5."
+      }
+    }
+  ]
+}

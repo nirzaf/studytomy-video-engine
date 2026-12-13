@@ -1,0 +1,31 @@
+# Build artifacts
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+_deps/
+
+# Python virtual environments & caches
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated media, temporary jobs & caches
+output/
+render-job.*/
+frames/
+*.wav
+*.mp4
+*.vtt
+.cache/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp

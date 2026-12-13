@@ -1,0 +1,57 @@
+{
+  "brand": "Studytomy",
+  "colors": {
+    "brand_navy": {
+      "hex": "#00304B",
+      "rgb": [0, 48, 75],
+      "role": "Titles, diagrams, dark scenes and end cards, primary text, wordmark, top header bar"
+    },
+    "warm_white": {
+      "hex": "#FFF7EE",
+      "rgb": [255, 247, 238],
+      "role": "Main lesson background, softer than pure white"
+    },
+    "brand_orange": {
+      "hex": "#F47F20",
+      "rgb": [244, 127, 32],
+      "role": "Arrows, key steps, animated reveals, brain icon accent"
+    },
+    "brand_red": {
+      "hex": "#D52928",
+      "rgb": [213, 41, 40],
+      "role": "Misconceptions, warnings, before/after contrasts, brain icon accent, right-angle emphasis"
+    },
+    "pale_blue": {
+      "hex": "#E4EFF5",
+      "rgb": [228, 239, 245],
+      "role": "Worked-example cards and diagram panels"
+    },
+    "soft_peach": {
+      "hex": "#FFE4CF",
+      "rgb": [255, 228, 207],
+      "role": "Hint cards and highlighted examples"
+    },
+    "white": {
+      "hex": "#FFFFFF",
+      "rgb": [255, 255, 255],
+      "role": "Captions on navy, circuit lines, and original logo details"
+    },
+    "navy_secondary": {
+      "hex": "#003148",
+      "rgb": [0, 49, 72],
+      "role": "Secondary navy fill (pills and subtle panels on dark navy cards)"
+    }
+  },
+  "gradients": {
+    "navy_to_red": {
+      "from": "#003049",
+      "to": "#D52928",
+      "usage": "Illustrations and logo highlights only"
+    },
+    "orange_to_red": {
+      "from": "#F47F20",
+      "to": "#D52928",
+      "usage": "Illustrations and logo/accent highlights only"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studytomy.local/schemas/timeline.schema.json",
+  "title": "Studytomy Compiled Scene Timeline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "video", "totalDuration", "scenes"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "subject": { "type": "string" },
+    "year": { "type": "integer", "minimum": 1, "maximum": 13 },
+    "theme": { "type": "string" },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 240, "maximum": 2160 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 }
+      }
+    },
+    "totalDuration": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 600.0 },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "startTime", "endTime"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": [
+              "title_card",
+              "angle_animation",
+              "number_line",
+              "fraction_visual",
+              "graph_plot",
+              "practice_question",
+              "recap_card",
+              "circulatory_system",
+              "blood_vessels",
+              "animal_circulation",
+              "bar_chart",
+              "misconception_buster"
+            ]
+          },
+          "startTime": { "type": "number", "minimum": 0.0 },
+          "endTime": { "type": "number", "exclusiveMinimum": 0.0 },
+          "easing": { "type": "string", "enum": ["linear", "easeIn", "easeOut", "easeInOut"] },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "captionText": { "type": "string" },
+          "zOrder": { "type": "integer" },
+          "seed": { "type": "integer", "minimum": 0 },
+          "params": { "type": "object" }
+        }
+      }
+    }
+  }
+}

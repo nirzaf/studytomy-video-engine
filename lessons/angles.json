@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "math-y5-understanding-angles",
+  "title": "Understanding Angles",
+  "subject": "Mathematics",
+  "year": 5,
+  "theme": "studytomy",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "kokoro",
+    "language": "en-GB",
+    "name": "bf_emma",
+    "speed": 0.90
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "title_card",
+      "title": "Understanding Angles",
+      "heading": "Understanding Angles",
+      "subheading": "Measuring turns in degrees",
+      "badgeText": "Mathematics  •  Year 5",
+      "narration": "Welcome to Studytomy. Today we will explore how angles measure turns in degrees.",
+      "minDurationSeconds": 4.0
+    },
+    {
+      "id": "definition",
+      "type": "angle_animation",
+      "title": "What Is an Angle?",
+      "subtitle": "An angle measures a turn between two rays.",
+      "narration": "An angle measures a turn. When a ray turns from zero to forty-five degrees, it forms an acute angle.",
+      "easing": "easeInOut",
+      "minDurationSeconds": 5.5,
+      "animation": {
+        "from": 0,
+        "to": 45,
+        "easing": "easeInOut",
+        "showProtractor": true,
+        "showRightAngleSquare": false,
+        "label": "A 45-degree turn is smaller than a quarter turn, so it is an acute angle.",
+        "hint": "Acute angles measure strictly between 0° and 90°."
+      }
+    },
+    {
+      "id": "right-angle",
+      "type": "angle_animation",
+      "title": "Right Angles",
+      "subtitle": "A quarter turn measures exactly ninety degrees.",
+      "narration": "When the ray continues to turn up to ninety degrees, it forms a right angle, marked with a red corner square.",
+      "easing": "easeInOut",
+      "minDurationSeconds": 6.0,
+      "animation": {
+        "from": 45,
+        "to": 90,
+        "easing": "easeInOut",
+        "showProtractor": true,
+        "showRightAngleSquare": true,
+        "label": "Two perpendicular rays meet at 90 degrees, forming a square corner.",
+        "hint": "Look for the red square symbol — it always tells you an angle is exactly 90°."
+      }
+    },
+    {
+      "id": "practice",
+      "type": "practice_question",
+      "title": "Practice Check",
+      "narration": "Now try this one. What type of angle measures sixty-five degrees?",
+      "question": "What type of angle is 65 degrees?",
+      "hint": "Compare 65° with a 90° right angle. Is it smaller or larger than a quarter turn?",
+      "thinkingTimeSeconds": 5,
+      "answer": "Acute angle",
+      "answerNarration": "It is an acute angle because sixty-five degrees is less than ninety degrees.",
+      "explanation": "65° is greater than 0° and less than 90°, so it is an acute angle.",
+      "visualAngleDegrees": 65,
+      "showAngleDiagram": true
+    },
+    {
+      "id": "recap",
+      "type": "recap_card",
+      "title": "Lesson Recap",
+      "heading": "Key Takeaways",
+      "subheading": "What we learned about angles today",
+      "badgeText": "Recap  •  Understanding Angles",
+      "bullets": [
+        "Angles measure turns in degrees (°).",
+        "Acute angles are smaller than 90°.",
+        "Right angles measure exactly 90°."
+      ],
+      "narration": "Great work! Remember that angles measure turns, acute angles are less than ninety degrees, and right angles measure exactly ninety degrees.",
+      "minDurationSeconds": 5.0
+    }
+  ]
+}

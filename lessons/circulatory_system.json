@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "sci-y6-circulatory-system",
+  "title": "Unit 1.1: The Circulatory System",
+  "subject": "Primary Science",
+  "year": 6,
+  "theme": "studytomy",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "kokoro",
+    "language": "en-GB",
+    "name": "bf_emma",
+    "speed": 0.90
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "title_card",
+      "title": "Unit 1.1: The Circulatory System",
+      "heading": "The Circulatory System",
+      "subheading": "How the heart, blood vessels, and blood power your body",
+      "badgeText": "Primary Science  •  Year 6",
+      "narration": "Welcome to Studytomy. Today we are exploring Unit 1.1, the circulatory system, and discovering how your heart, blood vessels, and blood keep every part of your body alive and active.",
+      "postPauseSeconds": 0.6
+    },
+    {
+      "id": "entry-hook",
+      "type": "circulatory_system",
+      "title": "Why Does Your Heart Beat Faster?",
+      "narration": "Place a hand on your chest and make a fist. That is roughly the size of your heart, protected inside your ribcage. When you run to catch the school bus, active muscles need more food and oxygen to release energy, and must clear carbon dioxide waste faster. Your heart teams up with your lungs, digestive system, and kidneys to keep every organ healthy.",
+      "postPauseSeconds": 0.6,
+      "circulatory": {
+        "mode": "overview",
+        "bpm": 90,
+        "label": "The three main parts are the heart, blood vessels, and blood — acting like delivery vans for food and oxygen.",
+        "hint": "Make a fist to match your heart's size. Even when you sleep, your heart muscle pumps nonstop!"
+      }
+    },
+    {
+      "id": "two-sides-heart",
+      "type": "circulatory_system",
+      "title": "Two Sides of the Heart",
+      "narration": "Your heart has two separate sides working together in every beat. The right side pumps low-oxygen blood to the lungs to pick up fresh oxygen. The left side, with its thicker muscular wall, pumps oxygen-rich blood out at high pressure to the rest of your body. Remember, medical diagrams face you, so the right side appears on the left of the picture.",
+      "postPauseSeconds": 0.6,
+      "circulatory": {
+        "mode": "heart_chambers",
+        "bpm": 72,
+        "label": "Right side pumps low-oxygen blood to the lungs; left side pumps oxygen-rich blood to the body.",
+        "hint": "Diagram tip: imagine the heart inside someone facing you — their Right side is on your Left!"
+      }
+    },
+    {
+      "id": "blood-pathway",
+      "type": "circulatory_system",
+      "title": "The Four-Step Blood Pathway",
+      "narration": "Follow the complete figure-of-eight loop in four steps. First, the heart pumps blood to the lungs to collect oxygen and breathe out carbon dioxide. Second, oxygen-rich blood returns from the lungs to the heart. Third, the heart pumps it around the body to deliver food and oxygen. Fourth, blood returns to the heart to start again.",
+      "postPauseSeconds": 0.6,
+      "circulatory": {
+        "mode": "double_loop_pathway",
+        "bpm": 78,
+        "label": "Blood travels in a continuous double loop through lungs and body.",
+        "hint": "Step 2 (Lungs to Heart) is a VEIN returning to the heart — yet it carries oxygen-rich blood!"
+      }
+    },
+    {
+      "id": "vessels-comparison",
+      "type": "blood_vessels",
+      "title": "Arteries, Capillaries, and Veins",
+      "narration": "Blood travels through three kinds of vessels. Arteries carry blood away from the heart like strong fire hoses with thick, elastic walls. Capillaries are tiny garden sprinklers with ultra-thin walls so food, oxygen, and carbon dioxide pass straight through. Veins act as return pipes carrying blood back to the heart, using one-way valves to stop backflow.",
+      "postPauseSeconds": 0.6,
+      "bloodVessels": {
+        "activeVessel": -1,
+        "hint": "Never judge a vessel by colour alone! Judge by direction: Artery = Away from heart; Vein = returns to heart."
+      }
+    },
+    {
+      "id": "vertebrate-comparison",
+      "type": "animal_circulation",
+      "title": "Circulatory Systems Across Animals",
+      "narration": "Other backboned animals also have hearts and blood tubes, adapted to how they breathe. Fish use a single loop passing through gills. Frogs use a three-chambered heart with dual gas pickup at lungs and moist skin. Birds and mammals have a four-chambered double loop that separates oxygen-rich blood for high energy.",
+      "postPauseSeconds": 0.6,
+      "animalCirculation": {
+        "activeAnimal": -1,
+        "hint": "Shared parts across fish, frogs, birds, and humans: a muscular pump (heart), blood vessels, and blood."
+      }
+    },
+    {
+      "id": "pulse-and-bar-graph",
+      "type": "bar_chart",
+      "title": "Heartbeat, Pulse & Graphing Results",
+      "narration": "We can measure heartbeat as a pulse in beats per minute. A typical child rests around ninety beats per minute, compared with seventy for an adult. Look at our fair-test results: resting is eighty-eight, walking is one hundred and ten, and star jumps reach one hundred and forty. The clear pattern shows that as exercise gets harder, pulse rate rises.",
+      "postPauseSeconds": 0.6,
+      "barChart": {
+        "labels": ["Rest", "Walk", "Star Jumps"],
+        "values": [88, 110, 140],
+        "unit": "bpm",
+        "yMax": 160,
+        "yStep": 40,
+        "averageText": "Child resting ~90 bpm vs Adult ~70 bpm  |  Mean of trials = (88+110+140) / 3 = 113 bpm",
+        "conclusion": "As activity increases, pulse rate rises from 88 bpm to 140 bpm because active muscles need more food and oxygen.",
+        "hint": "Always put units (bpm) in your table heading and space graph bars evenly."
+      }
+    },
+    {
+      "id": "fair-test-mistakes",
+      "type": "misconception_buster",
+      "title": "Think Like a Scientist: Avoid These Mistakes",
+      "narration": "Before investigating pulse rates yourself, watch out for three common traps. Never use your thumb to feel a pulse because your thumb has its own pulse; use two fingers gently on your wrist or neck. Always state what the data shows and explain why, rather than just repeating what you did. And ask a testable question by changing just one variable.",
+      "postPauseSeconds": 0.6,
+      "misconception": {
+        "items": [
+          {
+            "mistake": "Pressing hard with your thumb to count a pulse, or skipping units in tables.",
+            "fix": "Use two fingers gently on your inner wrist or neck with a timer, and label headings with (bpm)."
+          },
+          {
+            "mistake": "Repeating 'we jumped and timed it' instead of writing a scientific conclusion.",
+            "fix": "Quote readings (88 to 140 bpm) and explain why: working muscles need more food and oxygen."
+          },
+          {
+            "mistake": "Asking broad 'why' questions that cannot be tested fairly.",
+            "fix": "Ask a measurable question: 'How does [one changed factor] affect pulse rate?'"
+          }
+        ],
+        "hint": "Fair test rule: change ONE variable, measure pulse rate (bpm), and keep rest time, person, and timer the same."
+      }
+    },
+    {
+      "id": "practice-check",
+      "type": "practice_question",
+      "title": "Independent Quick Check",
+      "narration": "Your turn to think like a scientist. Which blood vessel carries blood away from the heart under high pressure, and what happens to pulse rate during vigorous exercise?",
+      "question": "Which vessel carries blood AWAY from the heart, and why does pulse rate rise during exercise?",
+      "hint": "Think of the 'fire hose' vessel with thick muscular walls, and what working muscles need to release energy.",
+      "thinkingTimeSeconds": 6,
+      "answer": "An artery; pulse rises to supply more food and oxygen",
+      "answerNarration": "An artery carries blood away from the heart through thick elastic walls. During vigorous exercise, pulse rate rises because active muscles need more food and oxygen, and must clear carbon dioxide faster.",
+      "explanation": "Arteries = Away from heart (thick elastic wall). Active muscles demand faster food & O2 delivery and CO2 removal."
+    },
+    {
+      "id": "recap",
+      "type": "recap_card",
+      "title": "Lesson Recap",
+      "heading": "Unit 1.1 Key Takeaways",
+      "subheading": "What we learned about the circulatory system",
+      "badgeText": "Recap  •  Primary Science Year 6",
+      "bullets": [
+        "Three main parts: heart, blood vessels, and blood.",
+        "Blood delivers food and oxygen and removes carbon dioxide.",
+        "Arteries carry blood away; capillaries exchange; veins return.",
+        "Exercise raises pulse rate (bpm) to supply working muscles."
+      ],
+      "narration": "Brilliant work! You now know the three main parts of the circulatory system, how arteries, capillaries, and veins work, and how to investigate pulse rates safely and fairly. See you in the next Studytomy lesson!",
+      "postPauseSeconds": 0.6
+    }
+  ]
+}

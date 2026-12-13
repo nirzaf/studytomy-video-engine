@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "benchmark-30s-angles",
+  "title": "30-Second Angles Benchmark",
+  "subject": "Mathematics",
+  "year": 5,
+  "theme": "studytomy",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "voice": {
+    "engine": "kokoro",
+    "language": "en-GB",
+    "name": "bf_emma",
+    "speed": 0.90
+  },
+  "scenes": [
+    {
+      "id": "bench-title",
+      "type": "title_card",
+      "title": "30-Second Benchmark",
+      "heading": "Understanding Angles",
+      "subheading": "30-second deterministic render benchmark",
+      "badgeText": "Benchmark Fixture  •  30 FPS",
+      "narration": "Starting the thirty-second Studytomy angle rendering benchmark.",
+      "minDurationSeconds": 5.0
+    },
+    {
+      "id": "bench-acute",
+      "type": "angle_animation",
+      "title": "Acute Turn",
+      "narration": "Measuring an acute turn from zero to sixty degrees.",
+      "minDurationSeconds": 10.0,
+      "animation": {
+        "from": 0,
+        "to": 60,
+        "easing": "easeInOut",
+        "showProtractor": true,
+        "showRightAngleSquare": false,
+        "label": "Smooth 60-degree sweep with gradient sector.",
+        "hint": "Angles less than 90° are acute."
+      }
+    },
+    {
+      "id": "bench-right",
+      "type": "angle_animation",
+      "title": "Right Angle Turn",
+      "narration": "Continuing smoothly to ninety degrees to highlight the right angle square.",
+      "minDurationSeconds": 10.0,
+      "animation": {
+        "from": 60,
+        "to": 90,
+        "easing": "easeInOut",
+        "showProtractor": true,
+        "showRightAngleSquare": true,
+        "label": "Reaching 90 degrees completes one quarter turn.",
+        "hint": "90 degrees forms a right angle."
+      }
+    },
+    {
+      "id": "bench-recap",
+      "type": "recap_card",
+      "title": "Benchmark Complete",
+      "heading": "Benchmark Summary",
+      "subheading": "Deterministic frame-clock geometry",
+      "badgeText": "30s Fixture",
+      "bullets": [
+        "1920x1080 resolution at 30 FPS",
+        "Consistent Studytomy brand colour system"
+      ],
+      "narration": "Benchmark sequence complete.",
+      "minDurationSeconds": 5.0
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studytomy.local/schemas/lesson.schema.json",
+  "title": "Studytomy Declarative Lesson Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "scenes"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 13
+    },
+    "theme": {
+      "type": "string",
+      "enum": ["studytomy"]
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 240, "maximum": 2160 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engine": { "type": "string", "enum": ["kokoro"] },
+        "language": { "type": "string", "enum": ["en-GB", "en-US"] },
+        "name": { "type": "string", "pattern": "^[a-z0-9_]{2,32}$" },
+        "speed": { "type": "number", "minimum": 0.6, "maximum": 1.4 }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "narration"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "title_card",
+              "angle_animation",
+              "number_line",
+              "fraction_visual",
+              "graph_plot",
+              "practice_question",
+              "recap_card",
+              "circulatory_system",
+              "blood_vessels",
+              "animal_circulation",
+              "bar_chart",
+              "misconception_buster"
+            ]
+          },
+          "title": { "type": "string", "maxLength": 120 },
+          "subtitle": { "type": "string", "maxLength": 240 },
+          "narration": { "type": "string", "minLength": 1, "maxLength": 1500 },
+          "easing": {
+            "type": "string",
+            "enum": ["linear", "easeIn", "easeOut", "easeInOut"]
+          },
+          "minDurationSeconds": { "type": "number", "minimum": 0.5, "maximum": 60.0 },
+          "postPauseSeconds": { "type": "number", "minimum": 0.0, "maximum": 15.0 },
+          "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "heading": { "type": "string", "maxLength": 140 },
+          "subheading": { "type": "string", "maxLength": 240 },
+          "badgeText": { "type": "string", "maxLength": 64 },
+          "bullets": {
+            "type": "array",
+            "maxItems": 6,
+            "items": { "type": "string", "maxLength": 140 }
+          },
+          "animation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
+              "to": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
+              "easing": { "type": "string", "enum": ["linear", "easeIn", "easeOut", "easeInOut"] },
+              "showProtractor": { "type": "boolean" },
+              "showRightAngleSquare": { "type": "boolean" },
+              "label": { "type": "string", "maxLength": 200 },
+              "hint": { "type": "string", "maxLength": 240 }
+            }
+          },
+          "numberLine": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["min", "max", "step", "start", "jumpDelta", "jumpCount"],
+            "properties": {
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "step": { "type": "number", "exclusiveMinimum": 0.0 },
+              "start": { "type": "number" },
+              "jumpDelta": { "type": "number" },
+              "jumpCount": { "type": "integer", "minimum": 0, "maximum": 20 },
+              "label": { "type": "string", "maxLength": 200 },
+              "hint": { "type": "string", "maxLength": 240 }
+            }
+          },
+          "fraction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["numerator", "denominator"],
+            "properties": {
+              "numerator": { "type": "integer", "minimum": 0, "maximum": 24 },
+              "denominator": { "type": "integer", "minimum": 1, "maximum": 24 },
+              "showCircle": { "type": "boolean" },
+              "label": { "type": "string", "maxLength": 200 },
+              "hint": { "type": "string", "maxLength": 240 }
+            }
+          },
+          "graph": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["minX", "maxX", "minY", "maxY", "slope", "intercept"],
+            "properties": {
+              "minX": { "type": "number" },
+              "maxX": { "type": "number" },
+              "minY": { "type": "number" },
+              "maxY": { "type": "number" },
+              "slope": { "type": "number" },
+              "intercept": { "type": "number" },
+              "highlightX": { "type": "number" },
+              "equationLabel": { "type": "string", "maxLength": 64 },
+              "hint": { "type": "string", "maxLength": 240 }
+            }
+          },
+          "circulatory": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode"],
+            "properties": {
+              "mode": { "type": "string", "enum": ["overview", "heart_chambers", "double_loop_pathway"] },
+              "bpm": { "type": "number", "minimum": 30.0, "maximum": 220.0 },
+              "highlightStep": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "label": { "type": "string", "maxLength": 240 },
+              "hint": { "type": "string", "maxLength": 260 }
+            }
+          },
+          "bloodVessels": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "activeVessel": { "type": "integer", "minimum": -1, "maximum": 2 },
+              "label": { "type": "string", "maxLength": 240 },
+              "hint": { "type": "string", "maxLength": 260 }
+            }
+          },
+          "animalCirculation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "activeAnimal": { "type": "integer", "minimum": -1, "maximum": 2 },
+              "label": { "type": "string", "maxLength": 240 },
+              "hint": { "type": "string", "maxLength": 260 }
+            }
+          },
+          "barChart": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["labels", "values"],
+            "properties": {
+              "labels": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "maxLength": 40 } },
+              "values": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "number", "minimum": 0.0 } },
+              "unit": { "type": "string", "maxLength": 20 },
+              "yMax": { "type": "number", "exclusiveMinimum": 0.0 },
+              "yStep": { "type": "number", "exclusiveMinimum": 0.0 },
+              "averageText": { "type": "string", "maxLength": 160 },
+              "conclusion": { "type": "string", "maxLength": 260 },
+              "hint": { "type": "string", "maxLength": 260 }
+            }
+          },
+          "misconception": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["items"],
+            "properties": {
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["mistake", "fix"],
+                  "properties": {
+                    "mistake": { "type": "string", "maxLength": 200 },
+                    "fix": { "type": "string", "maxLength": 200 }
+                  }
+                }
+              },
+              "hint": { "type": "string", "maxLength": 260 }
+            }
+          },
+          "question": { "type": "string", "maxLength": 240 },
+          "hint": { "type": "string", "maxLength": 240 },
+          "thinkingTimeSeconds": { "type": "number", "minimum": 0.0, "maximum": 30.0 },
+          "answer": { "type": "string", "maxLength": 140 },
+          "answerNarration": { "type": "string", "maxLength": 1000 },
+          "explanation": { "type": "string", "maxLength": 240 },
+          "visualAngleDegrees": { "type": "number", "minimum": 0.0, "maximum": 360.0 },
+          "showAngleDiagram": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+from typing import Any
+
+from orchestrator import __version__
+from orchestrator.validator import REPO_ROOT
+
+PALETTE_PATH = REPO_ROOT / "assets" / "branding" / "palette.json"
+
+
+def compute_cache_key(lesson: dict[str, Any], preset: str) -> str:
+    """Compute a deterministic SHA-256 content-addressed cache key."""
+    palette_bytes = PALETTE_PATH.read_bytes() if PALETTE_PATH.is_file() else b""
+    payload = {
+        "orchestrator_version": __version__,
+        "preset": preset,
+        "lesson": lesson,
+        "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()[:16]
+
+
+def get_cached_manifest(output_dir: Path, cache_key: str) -> dict[str, Any] | None:
+    manifest_path = output_dir / "manifest.json"
+    video_path = output_dir / "output.mp4"
+    vtt_path = output_dir / "captions.vtt"
+    if not (manifest_path.is_file() and video_path.is_file() and vtt_path.is_file()):
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if manifest.get("cache_key") != cache_key:
+        return None
+    return manifest
+
+
+def publish_artifacts_atomic(staging_dir: Path, final_dir: Path, files_to_publish: list[str]) -> None:
+    """Atomically publish generated artifacts from staging_dir into final_dir."""
+    final_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp_target = final_dir.parent / f".{final_dir.name}.tmp-{os.getpid()}"
+    if tmp_target.exists():
+        shutil.rmtree(tmp_target)
+    tmp_target.mkdir(parents=True, exist_ok=True)
+
+    for rel in files_to_publish:
+        src = staging_dir / rel
+        if not src.exists():
+            continue
+        dst = tmp_target / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dst)
+        else:
+            shutil.copy2(src, dst)
+
+    backup_dir = final_dir.parent / f".{final_dir.name}.bak-{os.getpid()}"
+    if final_dir.exists():
+        os.replace(final_dir, backup_dir)
+    try:
+        os.replace(tmp_target, final_dir)
+    except Exception:
+        if backup_dir.exists() and not final_dir.exists():
+            os.replace(backup_dir, final_dir)
+        raise
+    if backup_dir.exists():
+        shutil.rmtree(backup_dir, ignore_errors=True)
