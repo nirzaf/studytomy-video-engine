@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "studio-lesson",
+  "title": "Choosing a vivid verb",
+  "subject": "English",
+  "year": 5,
+  "theme": "studytomy",
+  "studio": {"cyclesSamples": 128, "transitions": true, "sentencePause": 0.18, "questionPause": 0.65},
+  "video": {"width": 3840, "height": 2160, "fps": 60},
+  "voice": {"engine": "kokoro", "language": "en-GB", "name": "bf_emma", "speed": 0.94},
+  "scenes": [
+    {
+      "id": "hook", "type": "title_card", "title": "Choosing a vivid verb",
+      "heading": "Choosing a vivid verb", "subheading": "One word can change a whole scene.",
+      "badgeText": "English  •  Year 5",
+      "narration": [
+        {"text": "Imagine a mouse crossing your kitchen floor."},
+        {"text": "Did it stroll, or did it scurry?", "pause": 1.2},
+        {"text": "Let's see how one verb changes the picture."}
+      ]
+    },
+    {
+      "id": "explain", "type": "recap_card", "title": "Notice the difference",
+      "badgeText": "BIG IDEA", "heading": "Picture the action",
+      "subheading": "Listen for the speed of each movement.",
+      "narration": [
+        {"text": "The mouse went across the floor.", "reveal": "The mouse went."},
+        {"text": "We know it moved. But how?"},
+        {"text": "The mouse strolled across the floor.", "reveal": "The mouse strolled.", "speed": 0.82},
+        {"text": "That sounds calm and unhurried."},
+        {"text": "The mouse scurried across the floor!", "reveal": "The mouse scurried.", "speed": 1.06},
+        {"text": "Now you can almost hear those tiny feet."}
+      ]
+    },
+    {
+      "id": "example", "type": "recap_card", "title": "Build a sentence",
+      "badgeText": "WORKED EXAMPLE", "heading": "Choose a clue",
+      "subheading": "What would you do near a sleeping baby?",
+      "narration": [
+        {"text": "Our first draft says, Sam walked past the cot.", "reveal": "Sam walked past the cot."},
+        {"text": "The baby is asleep. Which word suggests quiet steps?", "reveal": "Clue: the baby is asleep.", "pause": 1.6},
+        {"text": "Sam tiptoed past the cot.", "reveal": "Sam tiptoed past the cot.", "speed": 0.85}
+      ]
+    },
+    {
+      "id": "contrast", "type": "misconception_buster", "title": "Check the meaning",
+      "misconception": {
+        "items": [
+          {"mistake": "Choose the longest verb.", "fix": "Choose the verb that fits the action."},
+          {"mistake": "Sam stomped quietly past the cot.", "fix": "Sam tiptoed past the cot."}
+        ],
+        "hint": "Act out the verb. Does it match your scene?"
+      },
+      "narration": "A longer word isn't always better. Try stomping quietly. Does that fit a sleeping baby? Tiptoeing fits the scene."
+    },
+    {
+      "id": "check", "type": "practice_question", "title": "Your turn",
+      "question": "A runner is metres from the finish. Which fits better, wandered or sprinted?",
+      "hint": "Pause here to explain your choice.",
+      "thinkingTimeSeconds": 6,
+      "narration": "A runner is racing towards the finish. Which fits better, wandered or sprinted?",
+      "answer": "The runner sprinted.",
+      "answerNarration": "Sprinted! The runner is going as fast as possible.",
+      "explanation": "Wandered suggests relaxed movement without a clear direction."
+    },
+    {
+      "id": "recap", "type": "recap_card", "title": "Take it further",
+      "badgeText": "TRY IT YOURSELF", "heading": "Bring a scene to life",
+      "subheading": "Write one sentence about a storm.",
+      "narration": [
+        {"text": "Picture the rain.", "reveal": "Imagine the action."},
+        {"text": "Is it dripping, or pounding?", "reveal": "Choose a verb that fits."},
+        {"text": "Read your sentence aloud. Can you hear the storm?", "reveal": "Read it aloud.", "pause": 2}
+      ]
+    }
+  ]
+}

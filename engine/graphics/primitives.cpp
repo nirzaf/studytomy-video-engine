@@ -219,21 +219,6 @@ void DrawSlideChrome(
         brand::PURE_WHITE,
         TextAlign::Left
     );
-    if (!subjectYear.empty()) {
-        const float pillW = 350.0f * scale;
-        const float pillH = 44.0f * scale;
-        const Rectangle pill{w - marginX - pillW, 34.0f * scale, pillW, pillH};
-        DrawRoundedCard(pill, 0.45f, brand::NAVY_SECONDARY, brand::WithAlpha(brand::PURE_WHITE, 90), 1.5f * scale);
-        DrawAlignedText(
-            fonts.regular,
-            subjectYear,
-            Rectangle{pill.x + 12.0f * scale, pill.y + 9.0f * scale, pill.width - 24.0f * scale, 28.0f * scale},
-            24.0f * scale,
-            brand::PURE_WHITE,
-            TextAlign::Center
-        );
-    }
-
     // 4. Footer on Warm White (#FFF7EE)
     const float footerY = h - footerH;
     DrawLineEx(
@@ -243,7 +228,8 @@ void DrawSlideChrome(
         ToRaylibColor(brand::WithAlpha(brand::BRAND_NAVY, 40))
     );
 
-    DrawStudytomyBadge(Vector2{marginX, footerY + 15.0f * scale}, scale * 0.95f, fonts, false);
+    DrawAlignedText(fonts.bold, subjectYear, {marginX, footerY + 19*scale, w*0.66f, 32*scale},
+                    24*scale, brand::BRAND_NAVY, TextAlign::Left);
 
     // Progress bar in footer
     const float barW = 360.0f * scale;

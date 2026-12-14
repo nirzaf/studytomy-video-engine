@@ -38,7 +38,7 @@ void RenderAnimalCirculationScene(
 
     const int activeIdx = scene.animalCirculation.activeAnimal >= 0
         ? scene.animalCirculation.activeAnimal
-        : (static_cast<int>(std::floor(frame.normalizedProgress * 3.0f)) % 3);
+        : (scene.focusAt(frame.localTime, static_cast<int>(std::floor(frame.normalizedProgress * 3.0f)) % 3));
 
     struct AnimalCard {
         const char* name;
@@ -56,6 +56,13 @@ void RenderAnimalCirculationScene(
         const float cx = marginX + static_cast<float>(i) * (cardW + gap);
         const Rectangle card{cx, topY, cardW, cardsH};
         const bool isFocused = (i == activeIdx);
+        if (!scene.focusTimes.empty() && i > activeIdx) {
+            DrawRoundedCard(card, 0.05f, brand::PALE_BLUE, brand::PALE_BLUE, scale);
+            DrawAlignedText(fonts.bold, std::to_string(i+1),
+                {cx, topY + cardsH/2 - 46*scale, cardW, 92*scale}, 82*scale,
+                brand::WithAlpha(brand::BRAND_NAVY, 64), TextAlign::Center);
+            continue;
+        }
         DrawRoundedCard(
             card,
             0.05f,

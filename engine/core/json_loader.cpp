@@ -240,6 +240,12 @@ LoadResult LoadCompiledTimelineFromString(const std::string& jsonText) {
             ? sj.at("params")
             : nlohmann::json::object();
 
+        scene.circulationPack = params.value("circulationPack", false);
+        if (params.contains("focusTimes") && params["focusTimes"].is_array()) {
+            for (const auto& cue : params["focusTimes"]) {
+                if (IsFiniteNumber(cue)) scene.focusTimes.push_back(cue.get<double>());
+            }
+        }
         switch (scene.type) {
             case SceneType::TitleCard:
             case SceneType::RecapCard: {

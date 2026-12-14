@@ -99,7 +99,7 @@ def prepare_geometry(timeline, staging, tools):
         size = round(timeline["video"]["width"] * 820 / 1920)
         run_tool([tools["BLENDER_BIN"], "-b", "--factory-startup", "--disable-autoexec",
                   "--python-exit-code", "1", "--python", str(BLENDER_SCRIPT), "--",
-                  str(folder.resolve()), str(size), str(params["views"])], folder, 1800)
+                  str(folder.resolve()), str(size), str(params["views"]), str(params.get("cyclesSamples",0))], folder, 1800)
         if not assets_complete(folder, params["views"]):
             raise RuntimeError(f"Incomplete geometry assets for {scene['id']}")
 

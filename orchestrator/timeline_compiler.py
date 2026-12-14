@@ -92,6 +92,8 @@ def compile_timeline(
             }
         elif stype == "precision_geometry":
             params = geometry_params(scene, video_cfg["fps"], end_time - start_time)
+            if "studio" in lesson and preset == "production":
+                params["cyclesSamples"] = lesson["studio"].get("cyclesSamples",128)
         elif stype == "angle_animation":
             anim_cfg = scene.get("animation", {})
             easing = anim_cfg.get("easing", easing)
@@ -140,6 +142,26 @@ def compile_timeline(
                 "showAngleDiagram": scene.get("showAngleDiagram", False),
             }
 
+        script = scene["narration"]
+        caption = script
+        if isinstance(script, list):
+            caption = " ".join(line["text"] for line in script)
+            if len(scues) != len(script):
+                raise ValueError(f"Missing narration line in {sid}")
+            reveals = [(i, line["reveal"]) for i, line in enumerate(script) if "reveal" in line]
+            if reveals:
+                params["bullets"] = [text for _, text in reveals]
+                params["focusTimes"] = [scues[i].start_seconds - start_time for i, _ in reveals]
+            if "focusLines" in scene:
+                params["focusTimes"] = [scues[n-1].start_seconds - start_time for n in scene["focusLines"]]
+        if (lesson["id"] == "year6-blood-journey" or lesson.get("studio", {}).get("animationPack") == "circulation"):
+            params["circulationPack"] = True
+            # Sentence indices for each illustrated transition after the first.
+            switches = {"entry-hook": [3, 4], "artery-ride": [2, 3], "intro": [1, 3], "blood-pathway": [3, 4, 5], "vessels-comparison": [2, 4],
+                        "vertebrate-comparison": [2, 3]}.get(sid, [])
+            if switches and len(scues) > switches[-1]:
+                params["focusTimes"] = [scues[i].start_seconds - start_time for i in switches]
+
         compiled_scenes.append(
             {
                 "id": sid,
@@ -149,7 +171,7 @@ def compile_timeline(
                 "easing": easing,
                 "title": scene.get("title", lesson["title"]),
                 "subtitle": scene.get("subtitle", ""),
-                "captionText": scene.get("narration", ""),
+                "captionText": caption,
                 "zOrder": idx,
                 "seed": int(scene.get("seed", 42 + idx)),
                 "params": params,

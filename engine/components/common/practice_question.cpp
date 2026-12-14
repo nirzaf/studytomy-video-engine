@@ -142,7 +142,7 @@ void RenderPracticeQuestionScene(
 
         const std::string hint = !p.hint.empty()
             ? p.hint
-            : "Compare the turn against a 90° right angle.";
+            : "Pause here and explain your thinking.";
         DrawWrappedText(
             fonts.regular,
             hint,

@@ -16,7 +16,7 @@ scene.cycles.device = "GPU"
 scene.cycles.samples = 12
 scene.cycles.use_denoising = False
 scene.render.film_transparent = True
-scene.render.resolution_x = scene.render.resolution_y = 640
+scene.render.resolution_x = scene.render.resolution_y = 800
 scene.render.resolution_percentage = 100
 scene.view_settings.view_transform = "Standard"
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=64)

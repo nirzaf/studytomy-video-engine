@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import shutil
 import sys
@@ -20,6 +21,7 @@ from orchestrator.renderer import (
     render_frames_with_cpp,
 )
 from orchestrator.timeline_compiler import PRESETS, compile_timeline, write_webvtt
+from orchestrator.studio import create_lesson, package_video
 from orchestrator.tts import generate_lesson_narration
 from orchestrator.validator import REPO_ROOT, LessonValidationError, load_and_validate_lesson
 
@@ -45,7 +47,7 @@ def run_render_job(
     tools = resolve_tools(lesson)
     renderer_bin = find_renderer_binary(renderer_override)
     cache_key = compute_cache_key(lesson, preset, mock_tts, tools, keep_frames, renderer_bin)
-    final_dir = REPO_ROOT / "output" / lesson["id"] / preset
+    final_dir = REPO_ROOT / "output" / lesson["id"] / (preset + "-mock" if mock_tts else preset)
 
     if not no_cache:
         cached = get_cached_manifest(final_dir, cache_key)
@@ -99,6 +101,8 @@ def run_render_job(
                 metrics_path=metrics_path,
             )
 
+        delivery = package_video(staging_dir, timeline, narration) if "studio" in lesson else None
+
         # 5. Media validation
         inspection = inspect_media(
             mp4_path=output_mp4,
@@ -111,6 +115,7 @@ def run_render_job(
         if not inspection["ok"]:
             raise RuntimeError(f"Output validation failed: {inspection['issues']}")
 
+        inspection["file"] = str(final_dir / "output.mp4")
         wall_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
         manifest = {
             "lesson_id": lesson["id"],
@@ -141,6 +146,9 @@ def run_render_job(
                 "narration": str(final_dir / "narration.wav"),
             },
         }
+        if delivery:
+            manifest["studio"] = delivery
+            manifest["artifacts"]["chapters"] = str(final_dir / "chapters.txt")
         if tools:
             manifest["artifacts"]["geometry"] = str(final_dir / "geometry")
         (staging_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -152,6 +160,8 @@ def run_render_job(
             "narration.wav",
             "manifest.json",
         ]
+        if delivery:
+            to_publish.append("chapters.txt")
         if tools:
             to_publish.append("geometry")
         if keep_frames:
@@ -166,6 +176,13 @@ def run_render_job(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="studytomy-video", description="Studytomy video rendering CLI")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    new = sub.add_parser("new", help="Create an editable lesson without overwriting files")
+    new.add_argument("destination", type=Path)
+    new.add_argument("--title", required=True)
+    new.add_argument("--subject", required=True)
+    new.add_argument("--year", required=True, type=int)
+    new.add_argument("--template", choices=["lesson", "fractions", "circulation"], default="lesson")
 
     p_val = sub.add_parser("validate", help="Validate a lesson JSON file against schema and semantic rules")
     p_val.add_argument("lesson", type=Path)
@@ -190,6 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "new":
+            create_lesson(args.destination, args.title, args.subject, args.year, args.template)
+            print(f"Created {args.destination}. Replace the example content before rendering.")
+            return 0
         if args.command == "validate":
             lesson = load_and_validate_lesson(args.lesson)
             print(json.dumps({"ok": True, "id": lesson["id"], "scenes": len(lesson["scenes"])}))
@@ -204,6 +225,10 @@ def main(argv: list[str] | None = None) -> int:
                 no_cache=args.no_cache,
                 mock_tts=args.mock_tts,
             )
+            if not args.mock_tts and os.getenv("STUDYTOMY_RENDER_WORKER") != "1":
+                from orchestrator.delivery import deliver
+                folder = REPO_ROOT / "output" / manifest["lesson_id"] / args.preset
+                manifest["delivery"] = deliver(folder, load_and_validate_lesson(args.lesson))
             print(json.dumps(manifest, indent=2))
             return 0
 
@@ -223,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(manifest["timings_ms"], indent=2))
             return 0
-    except (LessonValidationError, FileNotFoundError, RuntimeError, ValueError) as exc:
+    except (LessonValidationError, OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
         return 1
 

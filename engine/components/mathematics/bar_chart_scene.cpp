@@ -93,7 +93,7 @@ void RenderBarChartScene(
     DrawArrow({plot.x, plot.y + plot.height}, {plot.x, plot.y - 16.0f * scale}, 4.5f * scale, 16.0f * scale, brand::BRAND_NAVY);
 
     // Evenly spaced animated bars with Orange -> Red gradient
-    const float rawT = std::clamp((frame.normalizedProgress - 0.12f) / 0.68f, 0.0f, 1.0f);
+    const float rawT = std::clamp((frame.normalizedProgress - 0.04f) / 0.27f, 0.0f, 1.0f);
     const float eased = anim::ApplyEasing(scene.easing, rawT);
     const float slotW = plot.width / static_cast<float>(std::max<std::size_t>(1, n));
     const float barW = slotW * 0.52f;
@@ -115,8 +115,8 @@ void RenderBarChartScene(
         lastTop = topPt;
 
         char valBuf[32];
-        std::snprintf(valBuf, sizeof(valBuf), "%.0f %s", bc.values[i] * eased, bc.unit.c_str());
-        DrawAlignedText(fonts.bold, valBuf, {barX - 24.0f * scale, barRect.y - 36.0f * scale, barW + 48.0f * scale, 30.0f * scale}, 23.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
+        std::snprintf(valBuf, sizeof(valBuf), "%.0f %s", bc.values[i], bc.unit.c_str());
+        if (rawT >= 1.f) DrawAlignedText(fonts.bold, valBuf, {barX - 24.0f * scale, barRect.y - 36.0f * scale, barW + 48.0f * scale, 30.0f * scale}, 23.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
         DrawAlignedText(fonts.bold, bc.labels[i], {barX - 24.0f * scale, plot.y + plot.height + 16.0f * scale, barW + 48.0f * scale, 30.0f * scale}, 24.0f * scale, brand::BRAND_NAVY, TextAlign::Center);
     }
 

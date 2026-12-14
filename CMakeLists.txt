@@ -25,6 +25,7 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(raylib nlohmann_json)
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 add_library(studytomy_core STATIC
     engine/core/json_loader.cpp
@@ -57,6 +58,7 @@ add_executable(renderer
     engine/components/biology/animal_circulation_scene.cpp
 )
 target_include_directories(renderer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(renderer PRIVATE STUDYTOMY_LOGO="${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/Logo-03.png")
 target_link_libraries(renderer PRIVATE studytomy_core raylib nlohmann_json::nlohmann_json)
 if(MSVC)
     target_compile_options(renderer PRIVATE /W4 /utf-8)

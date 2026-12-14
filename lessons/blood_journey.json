@@ -6,9 +6,9 @@
   "year": 6,
   "theme": "studytomy",
   "video": {
-    "width": 1920,
-    "height": 1080,
-    "fps": 30
+    "width": 3840,
+    "height": 2160,
+    "fps": 60
   },
   "voice": {
     "engine": "kokoro",
@@ -24,14 +24,35 @@
       "heading": "The Circulatory System",
       "subheading": "Follow a red blood cell from lungs to legs.",
       "badgeText": "Primary Science  •  Year 6",
-      "narration": "Imagine you are a red blood cell. You've just picked up oxygen in the lungs. Can you reach a running muscle without getting lost?",
+      "narration": [
+        {
+          "text": "Imagine you're a red blood cell.",
+          "speed": 0.9,
+          "pause": 0.3
+        },
+        {
+          "text": "See that little disc just ahead?",
+          "speed": 0.86,
+          "pause": 0.68
+        },
+        {
+          "text": "That's you!",
+          "speed": 1.03,
+          "pause": 0.35
+        },
+        {
+          "text": "Let's follow your journey from the lungs to a running muscle.",
+          "speed": 0.95,
+          "pause": 0.28
+        }
+      ],
       "postPauseSeconds": 0.6
     },
     {
       "id": "entry-hook",
       "type": "circulatory_system",
       "title": "Why Does Your Heart Beat Faster?",
-      "narration": "Your heart is a pump about the size of your fist. Even while you sleep, it pushes blood through a network of vessels. Blood delivers oxygen and nutrients and carries away waste. Your lungs supply oxygen, your gut supplies nutrients, and your kidneys filter the blood.",
+      "narration": "Listen closely. That's your heart! This fist-sized pump keeps working, even while you sleep. The lungs on either side supply oxygen. Now look at the branching blood vessels. They carry blood to every part of your body.",
       "postPauseSeconds": 0.6,
       "circulatory": {
         "mode": "overview",
@@ -44,7 +65,7 @@
       "id": "two-sides-heart",
       "type": "circulatory_system",
       "title": "Two Sides of the Heart",
-      "narration": "Your heart has two separate sides working together in every beat. The right side pumps low-oxygen blood to the lungs to pick up fresh oxygen. The left side, with its thicker muscular wall, pumps oxygen-rich blood out at high pressure to the rest of your body. Remember, medical diagrams face you, so the right side appears on the left of the picture.",
+      "narration": "Here's a little puzzle. Why does one heart need two sides? The right side pumps blood to the lungs to collect oxygen. The left side has a thicker wall. It has to push blood much farther, all around your body. Picture someone facing you. Their right is on your left.",
       "postPauseSeconds": 0.6,
       "circulatory": {
         "mode": "heart_chambers",
@@ -67,6 +88,39 @@
       }
     },
     {
+      "id": "artery-ride",
+      "type": "title_card",
+      "title": "Inside an artery",
+      "heading": "Inside an artery",
+      "narration": [
+        {
+          "text": "Ready?",
+          "speed": 0.94,
+          "pause": 0.35
+        },
+        {
+          "text": "We're inside an artery now!",
+          "speed": 1.01,
+          "pause": 0.18
+        },
+        {
+          "text": "Watch that red disc.",
+          "speed": 0.86,
+          "pause": 0.38
+        },
+        {
+          "text": "It's carrying oxygen to your muscles.",
+          "speed": 0.94,
+          "pause": 0.24
+        },
+        {
+          "text": "Next, the blood will flow through smaller vessels into tiny capillaries.",
+          "speed": 0.91,
+          "pause": 0.26
+        }
+      ]
+    },
+    {
       "id": "vessels-comparison",
       "type": "blood_vessels",
       "title": "Arteries, Capillaries, and Veins",
@@ -81,7 +135,7 @@
       "id": "vertebrate-comparison",
       "type": "animal_circulation",
       "title": "Circulatory Systems Across Animals",
-      "narration": "Other backboned animals also have hearts and blood tubes, adapted to how they breathe. Fish use a single loop passing through gills. Frogs use a three-chambered heart with dual gas pickup at lungs and moist skin. Birds and mammals have a four-chambered double loop that separates oxygen-rich blood for high energy.",
+      "narration": "What changes when an animal breathes through gills? In a fish, blood goes from the heart to the gills, then to the body and back to the heart. A frog has three heart chambers and can take in oxygen through its lungs and moist skin. Birds and mammals have four chambers, keeping oxygen-rich and oxygen-poor blood separate.",
       "postPauseSeconds": 0.6,
       "animalCirculation": {
         "activeAnimal": -1,
@@ -146,7 +200,7 @@
       "hint": "Pause here and write your own answer.",
       "thinkingTimeSeconds": 8,
       "answer": "Arteries carry blood away from the heart.",
-      "answerNarration": "An artery carries blood away from the heart through thick elastic walls. During vigorous exercise, pulse rate rises because active muscles need more food and oxygen, and must clear carbon dioxide faster.",
+      "answerNarration": "An artery carries blood away from the heart. Its thick, stretchy walls handle the pressure. Your pulse rises as working muscles need more oxygen and produce more carbon dioxide.",
       "explanation": "The pulse rises to deliver oxygen and nutrients faster and remove more carbon dioxide."
     },
     {
@@ -180,5 +234,12 @@
       "narration": "Our red blood cell made it from lungs to legs and back! Remember the pump, the vessels and the blood. Arteries lead away, capillaries exchange, and veins return. Now you can explain why a race makes your heart beat faster.",
       "postPauseSeconds": 0.6
     }
-  ]
+  ],
+  "studio": {
+    "animationPack": "circulation",
+    "cyclesSamples": 128,
+    "transitions": true,
+    "sentencePause": 0.17,
+    "questionPause": 0.77
+  }
 }

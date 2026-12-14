@@ -42,6 +42,29 @@ def validate_lesson_dict(data: dict[str, Any]) -> dict[str, Any]:
         seen_ids.add(sid)
 
         stype = scene["type"]
+        script = scene["narration"]
+        if isinstance(script, list):
+            if "studio" not in data or stype == "practice_question":
+                raise LessonValidationError(f"{sid}: scripted lines require studio and a non-question scene")
+            reveals = [line["reveal"] for line in script if "reveal" in line]
+            if reveals and (stype not in ("title_card", "recap_card") or len(reveals) > 4 or "bullets" in scene):
+                raise LessonValidationError(f"{sid}: use 1-4 reveals on a title or recap without bullets")
+            for line in script:
+                if any(not line[key].strip() for key in ("text", "say", "reveal") if key in line):
+                    raise LessonValidationError(f"{sid}: empty line field")
+            if reveals and (len(scene.get("heading", scene.get("title", data["title"]))) > 36
+                            or len(scene.get("subheading", "")) > 78):
+                raise LessonValidationError(f"{sid}: shorten the heading (36) or subheading (78)")
+        elif not script.strip():
+            raise LessonValidationError(f"{sid}: narration cannot be blank")
+        if "studio" in data and stype == "misconception_buster" and len(scene.get("misconception", {}).get("items", [])) > 3:
+            raise LessonValidationError(f"{sid}: use at most three comparisons per scene")
+        if "focusLines" in scene:
+            lines = scene["focusLines"]
+            count = {"animal_circulation": 2, "blood_vessels": 2, "circulatory_system": 3}.get(stype)
+            if (not isinstance(script, list) or len(lines) != count or
+                    lines != sorted(set(lines)) or max(lines) > len(script)):
+                raise LessonValidationError(f"{sid}: invalid focusLines for {stype}")
         if stype == "precision_geometry":
             if not all(math.isfinite(v) for key, v in scene["dimensions"].items() if key != "unit"):
                 raise LessonValidationError(f"Scene '{sid}': dimensions must be finite.")

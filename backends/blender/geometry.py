@@ -8,7 +8,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-directory, pixels, count = sys.argv[sys.argv.index("--") + 1:]
+directory, pixels, count, *quality = sys.argv[sys.argv.index("--") + 1:]
 folder = Path(directory)
 views = int(count)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -27,7 +27,12 @@ if os.environ.get("STUDYTOMY_CUDA") == "1":
     scene.cycles.device = "GPU"
     scene.cycles.samples = 32
     (folder / "cuda.json").write_text(json.dumps(names))
-scene.cycles.use_denoising = False
+budget = int(quality[0]) if quality else 0
+scene.cycles.use_denoising = bool(budget)
+if budget:
+    scene.cycles.samples = budget
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = .025
 scene.render.film_transparent = True
 scene.render.resolution_x = scene.render.resolution_y = int(pixels)
 scene.render.resolution_percentage = 100

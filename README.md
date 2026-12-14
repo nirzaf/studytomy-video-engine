@@ -1,5 +1,11 @@
 # Studytomy Video Engine
 
+Start with the [reusable video template](templates/README.md), [production prompt](templates/PRODUCTION_PROMPT.md) or [editable example](templates/lesson.json).
+
+```sh
+python -m orchestrator.cli new lessons/my-lesson.json --title "My lesson" --subject English --year 5
+```
+
 Code-driven educational video rendering engine turning declarative lesson JSON into narrated, captioned, branded MP4 lessons.
 
 ## Architecture
@@ -36,7 +42,14 @@ VENV_PY="$HOME/.venvs/studytomy-video-engine/bin/python"
 
 Use [the cylinder example](lessons/cylinder.json) and the
 [geometry guide](backends/blender/README.md) for local setup, scene options
-and CAD exports. Ordinary lessons do not require Blender or SolidCraft.
+and CAD exports. The 60 fps blood journey uses Blender for the heart, lungs and artery sequence.
+Run `uv run --python 3.12 scripts/daytona_spot.py lessons/blood_journey.json`
+for the paid Spot workflow. To prepare the same assets locally on a CUDA host,
+run `blender -b --factory-startup --python-exit-code 1 -P backends/blender/journey.py`
+from the repository root before rendering. This generates organs/ and artery/
+PNG sequences plus anatomy.blend. Run the renderer from the same directory.
+The music-free mix is generated from the narration cues in orchestrator/tts.py.
+Other 2D lessons do not require Blender or SolidCraft.
 
 To run a paid production job with [Daytona Spot](https://www.daytona.io/docs/en/gpu-sandboxes/),
 install uv and use an active Windows Daytona v0 API key profile or set DAYTONA_API_KEY.
@@ -51,6 +64,6 @@ uploading the selected lesson and engine source files. It has no on-demand
 fallback. The GPU accelerates Blender Cycles. The job uses Kokoro for speech,
 raylib for composition and FFmpeg for encoding. It downloads a SHA-256
 verified package into output/<lesson-id>/studytomy-<job-id>/ and requests
-deletion in a finally block. A 20-minute sandbox TTL limits orphaned runs.
+deletion in a finally block. A 35-minute sandbox TTL limits orphaned runs.
 Spot eviction can discard unfinished work. If the process is interrupted,
 check the printed sandbox name with `daytona-v0 list` before retrying.

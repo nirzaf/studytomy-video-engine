@@ -44,17 +44,6 @@ void DrawSceneFrame(
         case SceneType::TitleCard:
         case SceneType::RecapCard:
             RenderTitleOrRecapScene(timeline, active, fonts, width, height);
-            if (active.scene->type == SceneType::TitleCard && timeline.id == "year6-blood-journey" && geometry.id) {
-                const float k = width / 1920.f;
-                for (int i = 0; i < 5; ++i) {
-                    float size = (i == 0 ? 520 : 65 + i * 23) * k;
-                    float phase = float(active.localTime) * 0.84f + i * 2.4f;
-                    float x = (i == 0 ? 1510.f : 1330.f + 105*i) + 42*std::sin(phase);
-                    float y = (i == 0 ? 490.f : (i%2 ? 860.f : 140.f)) + 38*std::cos(phase);
-                    DrawTexturePro(geometry, {0,0,float(geometry.width),float(geometry.height)},
-                                   {x*k,y*k,size,size},{size/2,size/2},phase*12,WHITE);
-                }
-            }
             break;
         case SceneType::AngleAnimation:
             RenderAngleScene(timeline, active, fonts, width, height);
@@ -199,7 +188,21 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
         return summary;
     }
 
-    FontSet fonts = LoadEngineFonts(opts.fontRegularPath, opts.fontBoldPath, 72);
+    // Use one filtered copy of the artwork for every scene and output mode.
+    const float unit = width / 1920.f;
+    Image artwork = LoadImage(FileExists("assets/branding/Logo-03.png")
+        ? "assets/branding/Logo-03.png" : STUDYTOMY_LOGO);
+    if (!artwork.data) {
+        UnloadRenderTexture(target);
+        CloseWindow();
+        summary.error = "Missing Studytomy logo (assets/branding/Logo-03.png)";
+        return summary;
+    }
+    const int icon = static_cast<int>(std::round(74 * unit));
+    ImageResize(&artwork, icon, icon);
+    const Texture2D logo = LoadTextureFromImage(artwork);
+    UnloadImage(artwork);
+    FontSet fonts = LoadEngineFonts(opts.fontRegularPath, opts.fontBoldPath, 96);
     const TimelineEvaluator evaluator(timeline);
     const int frameCount = TimelineEvaluator::TotalFrames(timeline.totalDuration, fps);
     const std::size_t rawFrameBytes = static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4U;
@@ -208,6 +211,7 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
     frameTimesMs.reserve(static_cast<std::size_t>(frameCount));
     const auto renderStart = std::chrono::steady_clock::now();
 
+    Texture2D animation{};
     Texture2D geometry{};
     std::string loadedView;
     for (int frameIdx = 0; frameIdx < frameCount; ++frameIdx) {
@@ -215,11 +219,25 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
         const double t = TimelineEvaluator::FrameTime(frameIdx, fps);
         const auto active = evaluator.EvaluateAt(t);
 
-        if (active && active->scene->type == SceneType::TitleCard && timeline.id == "year6-blood-journey" && std::filesystem::exists("cells/0.png")) {
-            if (geometry.id) UnloadTexture(geometry);
-            geometry = LoadTexture(("cells/" + std::to_string(frameIdx % 60) + ".png").c_str());
-            SetTextureFilter(geometry, TEXTURE_FILTER_BILINEAR);
-            loadedView.clear();
+        const bool journey = active && (active->scene->circulationPack || timeline.id == "year6-blood-journey");
+        const bool anatomy = journey && active->scene->id == "entry-hook";
+        const bool inside = journey && (active->scene->id == "intro" || active->scene->id == "artery-ride");
+        Texture2D layer{};
+        if (inside || anatomy) {
+            const int index = int(active->localTime * 60 + .5) % (inside ? 480 : 192);
+            auto& tex = animation;
+            if (tex.id) UnloadTexture(tex);
+            {
+                std::string file = (inside ? "artery/" : "organs/") + std::to_string(index) + (inside ? ".jpg" : ".png");
+                tex = LoadTexture(file.c_str());
+                if (!tex.id) {
+                    summary.error = "Missing Blender animation frame " + file;
+                    CloseWindow();
+                    return summary;
+                }
+                SetTextureFilter(tex, TEXTURE_FILTER_BILINEAR);
+            }
+            layer = tex;
         }
         if (active && active->scene->type == SceneType::PrecisionGeometry) {
             const auto& scene = *active->scene;
@@ -240,11 +258,54 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
             }
         }
         BeginTextureMode(target);
-        if (active.has_value()) {
+        if (layer.id) {
+            const float k = unit;
+            const float time = float(active->localTime);
+            ClearBackground(ToRaylibColor(brand::BRAND_NAVY));
+            const float zoom = std::min(1.f,time/12.f);
+            const float side = (926 + 82*zoom)*k;
+            Rectangle dest = anatomy ? Rectangle{593*k-side/2,540*k-side/2,side,side}
+                                     : Rectangle{0,0,float(width),float(height)};
+            DrawTexturePro(layer, {0,0,float(layer.width),float(layer.height)}, dest, {0,0},0,WHITE);
+            if (inside) {
+                DrawRectangleGradientH(0,0,int(1340*k),height,{0,14,32,251},{0,14,32,0});
+                DrawRectangleGradientV(0,0,width,int(175*k),{0,10,25,158},{0,10,25,0});
+            }
+            const float x = (anatomy ? 1130 : 98)*k;
+            auto line = [&](const char* words, float y, float px, Rgba color, float onset) {
+                float t = std::clamp((time-onset)*3.f,0.f,1.f);
+                DrawAlignedText(fonts.bold, words, {x,(y+22*(1-t))*k,740*k,104*k},px*k,
+                                brand::WithAlpha(color, static_cast<unsigned char>(255*t)));
+            };
+            const bool intro = active->scene->id == "intro";
+            const auto& cues = active->scene->focusTimes;
+            const float second = cues.empty()?3.f:float(cues[0]);
+            const float third = cues.size()<2?6.f:float(cues[1]);
+            auto white = brand::PURE_WHITE;
+            auto gold = Rgba{255,175,78,255};
+            line("STUDYTOMY    /    SCIENCE    1.1", 179,29,gold,0);
+            if (anatomy) {
+                line("Heart",288,76,white,.5f);
+                line("Pumps blood",379,36,gold,.8f);
+                line("Lungs",480,76,white,second);
+                line("Supply oxygen",571,36,gold,second+.2f);
+                line("Blood vessels",672,72,white,third);
+                line("Carry blood",763,36,gold,third+.2f);
+            } else {
+                line(intro?"The circulatory":"Inside an",350,86,white,0);
+                line(intro?"system":"artery",452,100,white,.26f);
+                line(intro?"Follow one red blood cell":"Red blood cells",632,43,gold,second);
+                line(intro?"From lungs to legs":"Carry oxygen to your muscles",700,36,white,third);
+            }
+        } else if (active.has_value()) {
             DrawSceneFrame(timeline, *active, fonts, width, height, geometry);
         } else {
             ClearBackground(Color{brand::WARM_WHITE.r, brand::WARM_WHITE.g, brand::WARM_WHITE.b, 255});
         }
+        const int logoX = width - static_cast<int>(std::round(127 * unit));
+        const int logoY = static_cast<int>(std::round(19 * unit));
+        DrawRectangleRounded({logoX - 4*unit, logoY - 4*unit, icon + 8*unit, icon + 8*unit}, 0.22f, 8, WHITE);
+        DrawTexture(logo, logoX, logoY, WHITE);
         EndTextureMode();
 
         Image img = LoadImageFromTexture(target.texture);
@@ -294,6 +355,8 @@ RenderSummary RenderTimelineToFrames(const CompiledTimeline& timeline, const Ren
     }
 
     if (geometry.id) UnloadTexture(geometry);
+    if (animation.id) UnloadTexture(animation);
+    UnloadTexture(logo);
     const auto renderEnd = std::chrono::steady_clock::now();
     UnloadEngineFonts(fonts);
     UnloadRenderTexture(target);

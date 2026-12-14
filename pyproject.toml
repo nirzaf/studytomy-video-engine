@@ -16,5 +16,8 @@ dependencies = [
 [project.scripts]
 studytomy-video = "orchestrator.cli:main"
 
+[project.optional-dependencies]
+delivery = ["dropbox>=12,<13"]
+
 [tool.setuptools.packages.find]
 include = ["orchestrator*"]

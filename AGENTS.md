@@ -1,0 +1,7 @@
+# Studytomy lesson delivery
+
+For each requested real lesson render, keep a local copy and upload every generated lesson file to Dropbox under /Studytomy Videos/<lesson-id>/<render-id>/. Keep original filenames and subfolders. Leave existing deliveries intact. No public sharing. Never send credentials to a render worker.
+
+1. Read the delivery receipt printed by the render command. If extra files were produced outside the output folder, run the delivery command in templates/README.md with each extra file or lesson-specific folder. Include the final named master, reviews, reports, alternate audio and audition videos when generated. Exclude unrelated lessons, input PDFs, secrets, caches and temporary scratch files.
+2. If Dropbox is pending, use the Dropbox plugin and its upload skill in this chat. The receipt gives the exact source and destination for each file. Follow the user's standing delivery preference and the connector's confirmation requirements. Create missing parent folders in order. List the destination before uploading. Never overwrite an existing different file or silently rename a conflict.
+3. Poll each in-progress upload to completion. On transient failures list the folder again before retrying missing files at the same path. Verify all paths and byte sizes from Dropbox metadata against the receipt, including nested files. Report the local and Dropbox locations, count and any unresolved files. Never describe pending as uploaded. Do not delete local originals.

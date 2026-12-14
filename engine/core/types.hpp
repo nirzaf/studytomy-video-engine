@@ -184,6 +184,14 @@ struct MisconceptionParams {
 };
 
 struct SceneSpec {
+    bool circulationPack = false;
+    std::vector<double> focusTimes;
+    int focusAt(double time, int fallback) const {
+        if (focusTimes.empty()) return fallback;
+        int index = 0;
+        for (double cue : focusTimes) if (time >= cue) ++index;
+        return index;
+    }
     std::string id;
     SceneType type{SceneType::TitleCard};
     double startTime{0.0};

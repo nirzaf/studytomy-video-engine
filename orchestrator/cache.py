@@ -27,8 +27,16 @@ def compute_cache_key(
         "lesson": lesson,
         "mock_tts": mock_tts,
         "keep_frames": keep_frames,
+        "logo_sha256": hashlib.sha256((PALETTE_PATH.parent / "Logo-03.png").read_bytes()).hexdigest(),
         "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),
     }
+    if "studio" in lesson:
+        payload["studio"] = hashlib.sha256(b"".join(
+            Path(__file__).with_name(name + ".py").read_bytes()
+            for name in ("studio", "timeline_compiler", "tts", "renderer")
+        )).hexdigest()
+    if lesson.get("studio", {}).get("animationPack") == "circulation" or lesson["id"] == "year6-blood-journey":
+        payload["animation"] = hashlib.sha256((BLENDER_SCRIPT.parent / "journey.py").read_bytes()).hexdigest()
     if renderer:
         payload["renderer"] = hashlib.sha256(renderer.read_bytes()).hexdigest()
     if tools:
@@ -52,6 +60,9 @@ def get_cached_manifest(output_dir: Path, cache_key: str) -> dict[str, Any] | No
     except (json.JSONDecodeError, OSError):
         return None
     if manifest.get("cache_key") != cache_key:
+        return None
+    if manifest.get("studio") and not all((output_dir / path).is_file() for path in
+            ("chapters.txt", "narration.wav", "compiled_timeline.json")):
         return None
     for sid, views in manifest.get("geometry_views", {}).items():
         if not assets_complete(output_dir / "geometry" / sid, views):

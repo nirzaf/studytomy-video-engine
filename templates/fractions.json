@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "studio-three-quarters",
+  "title": "Three quarters",
+  "subject": "Mathematics",
+  "year": 5,
+  "theme": "studytomy",
+  "studio": {"cyclesSamples": 128, "transitions": true, "sentencePause": 0.18, "questionPause": 0.65},
+  "video": {"width": 3840, "height": 2160, "fps": 60},
+  "voice": {"engine": "kokoro", "language": "en-GB", "name": "bf_emma", "speed": 0.94},
+  "scenes": [
+    {
+      "id": "hook", "type": "title_card", "title": "Three quarters",
+      "heading": "Three quarters", "subheading": "Can you share one bar fairly?",
+      "badgeText": "Mathematics  •  Year 5",
+      "narration": "Four friends share a chocolate bar. If one friend saves her piece, how much do the other three eat?"
+    },
+    {
+      "id": "model", "type": "fraction_visual", "title": "One whole, four equal parts",
+      "fraction": {"numerator": 3, "denominator": 4, "showCircle": true,
+        "label": "Three of the four equal parts are shaded.",
+        "hint": "Compare the bar and the circle. The shapes change, but the fraction stays the same."},
+      "narration": [
+        {"text": "First, split the whole into four equal parts."},
+        {"text": "Count the shaded parts. One, two, three!", "speed": 0.86, "pause": 0.4},
+        {"text": "That's 3/4 of the bar.", "say": "That's three quarters of the bar."}
+      ]
+    },
+    {
+      "id": "read", "type": "recap_card", "title": "Reading the fraction",
+      "heading": "Read it from the bottom up", "badgeText": "WORKED EXAMPLE",
+      "subheading": "The two numbers have different jobs.",
+      "narration": [
+        {"text": "Start at the bottom.", "reveal": "4 equal parts in the whole"},
+        {"text": "Four tells us how many equal pieces make the whole."},
+        {"text": "Now look at the top.", "reveal": "3 parts eaten"},
+        {"text": "Three tells us how many pieces the friends ate."},
+        {"text": "So they ate three quarters.", "reveal": "3/4 of the chocolate bar"}
+      ]
+    },
+    {
+      "id": "check", "type": "practice_question", "title": "Your turn",
+      "question": "What fraction of the whole bar did the fourth friend save?",
+      "narration": "Now it's your turn. What fraction of the whole bar did the fourth friend save?",
+      "thinkingTimeSeconds": 5, "hint": "Picture the four equal pieces.",
+      "answer": "One quarter", "answerNarration": "One quarter! One of the four equal pieces is left.",
+      "explanation": "Three quarters eaten plus one quarter saved makes one whole."
+    },
+    {
+      "id": "finish", "type": "recap_card", "title": "What to remember",
+      "heading": "Try another whole", "badgeText": "RECAP",
+      "subheading": "Draw your own example with eight equal pieces.",
+      "narration": [
+        {"text": "Always check that the pieces are equal.", "reveal": "Check for equal parts."},
+        {"text": "Count all the parts, then the ones you chose.", "reveal": "Count the whole, then the selection."},
+        {"text": "Can you show three quarters using eight pieces?", "pause": 2, "reveal": "What if there are eight pieces?"}
+      ]
+    }
+  ]
+}

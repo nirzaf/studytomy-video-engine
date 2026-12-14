@@ -66,3 +66,17 @@ def test_cache_key_deterministic():
     assert k1 == k2
     assert k1 != k3
     assert len(k1) == 16
+
+
+def test_blood_journey_focus_and_branding(tmp_path):
+    lesson = load_and_validate_lesson(REPO_ROOT / "lessons/blood_journey.json")
+    narration = generate_lesson_narration(lesson, tmp_path / "lesson.wav", mock=True)
+    timeline = compile_timeline(lesson, narration, "production")
+    assert timeline["video"]["width"] == 3840 and timeline["video"]["fps"] == 60
+    for scene in timeline["scenes"]:
+        times = scene["params"].get("focusTimes", [])
+        if scene["id"] in {"blood-pathway", "vessels-comparison", "vertebrate-comparison"}:
+            assert len(times) == (3 if scene["id"] == "blood-pathway" else 2)
+            assert times == sorted(times)
+            assert 0 < times[0] < times[-1] < scene["endTime"] - scene["startTime"]
+    assert (REPO_ROOT / "assets/branding/Logo-03.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

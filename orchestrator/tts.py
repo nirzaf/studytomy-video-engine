@@ -64,6 +64,32 @@ def _synthesize_kokoro_clip(pipeline: Any, text: str, voice: str, speed: float) 
     return np.concatenate(chunks).astype(np.float32)
 
 
+def mix_journey(audio: np.ndarray, cues: list[AudioCue], *, heartbeat=True, transitions=True) -> np.ndarray:
+    """Two damped valve sounds per beat and short filtered air transitions."""
+    rng = np.random.default_rng(11)
+    mix = audio.copy()
+    def add(at, sound):
+        pos = max(0, round(at*SAMPLE_RATE))
+        stop = min(len(mix), pos + len(sound))
+        if pos < stop:
+            mix[pos:stop] += sound[:stop-pos]
+    starts = {}
+    for cue in cues:
+        starts.setdefault(cue.scene_id, cue.start_seconds)
+    for name, at in starts.items():
+        t = np.arange(int(.38*SAMPLE_RATE))/SAMPLE_RATE
+        noise = np.convolve(rng.standard_normal(len(t)), np.hanning(42)/6, mode="same")
+        if transitions and at > .35:
+            add(at-.32, .025*noise*np.sin(np.pi*t/.38)**2)
+        if heartbeat and name in ("entry-hook", "two-sides-heart", "artery-ride", "pulse-and-bar-graph"):
+            for beat in np.arange(.1, 7.5 if name!="entry-hook" else 14, .8):
+                for offset,hz,amp in [(0,76,.090),(.235,108,.052)]:
+                    envelope = (1-np.exp(-380*t))*np.exp(-22*t)
+                    wave = np.sin(2*np.pi*(hz*t-48*t*t))+.35*np.sin(4*np.pi*hz*t)
+                    add(at+beat+offset,amp*envelope*wave)
+    return mix/max(1.0,float(np.max(np.abs(mix)))/.96)
+
+
 def generate_lesson_narration(
     lesson: dict[str, Any],
     out_wav: Path,
@@ -111,10 +137,20 @@ def generate_lesson_narration(
             cursor_samples += n_samples
         return n_samples
 
-    def synth(text: str) -> np.ndarray:
+    studio = lesson.get("studio")
+    journey = (lesson["id"] == "year6-blood-journey" or lesson.get("studio", {}).get("animationPack") == "circulation")
+
+    def synth(text: str, override=None) -> np.ndarray:
+        speed = voice_speed
+        if journey or studio is not None:
+            speed *= .94 if text.endswith("?") else 1.09 if text.endswith("!") else 1.03
+        speed = override if override is not None else min(1.4, max(.6, speed))
         if mock:
-            return _synthesize_mock_clip(text, voice_speed)
-        return _synthesize_kokoro_clip(pipeline, text, voice_name, voice_speed)
+            return _synthesize_mock_clip(text, speed)
+        clip = _synthesize_kokoro_clip(pipeline, text, voice_name, speed)
+        if not np.isfinite(clip).all() or np.max(np.abs(clip), initial=0) < .001:
+            raise ValueError(f"Silent or invalid speech for {text[:45]}")
+        return clip
 
     # Small clean lead-in silence
     append_silence(0.25)
@@ -151,10 +187,20 @@ def generate_lesson_narration(
             append_audio(ans_clip, sid, "answer", ans_text)
             append_silence(post_pause)
         else:
-            phrases = (re.split(r"(?<=[.!?])\s+", scene["narration"])
-                       if lesson["id"] == "year6-blood-journey" else [scene["narration"]])
-            for phrase in phrases:
-                append_audio(synth(phrase), sid, "narration", phrase)
+            lines = scene["narration"]
+            if isinstance(lines, str):
+                phrases = re.split(r"(?<=[.!?])\s+", lines.strip()) if journey or studio is not None else [lines]
+                lines = [{"text": phrase} for phrase in phrases]
+            for index, line in enumerate(lines):
+                text = line["text"]
+                append_audio(synth(line.get("say", text), line.get("speed")), sid, "narration", text)
+                pause = 0
+                if index+1 < len(lines):
+                    opts = studio or {}
+                    pause = opts.get("questionPause", .44) if text.endswith("?") else opts.get("sentencePause", .13)
+                    if journey and text.startswith("How much higher"):
+                        pause = 1.55
+                append_silence(line.get("pause", pause))
 
             elapsed_scene_sec = (cursor_samples - scene_start_samples) / SAMPLE_RATE
             pad_needed = max(post_pause, min_dur - elapsed_scene_sec)
@@ -162,6 +208,9 @@ def generate_lesson_narration(
 
     full_audio = np.concatenate(segments) if segments else np.zeros(SAMPLE_RATE, dtype=np.float32)
     out_wav.parent.mkdir(parents=True, exist_ok=True)
+    if not mock and (journey or studio is not None):
+        full_audio = mix_journey(full_audio, cues, heartbeat=journey,
+                                 transitions=(studio or {}).get("transitions", True))
     sf.write(str(out_wav), full_audio, SAMPLE_RATE, subtype="PCM_16")
 
     total_samples = int(full_audio.shape[0])

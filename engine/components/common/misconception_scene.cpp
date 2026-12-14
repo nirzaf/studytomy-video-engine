@@ -66,7 +66,7 @@ void RenderMisconceptionScene(
         // Right: Correct Scientific Method in Soft Peach (#FFE4CF) with Brand Navy border
         DrawRoundedCard(rightCard, 0.06f, brand::SOFT_PEACH, brand::BRAND_NAVY, 3.0f * scale);
         DrawRoundedCard({rightCard.x + 22.0f * scale, rightCard.y + 18.0f * scale, 240.0f * scale, 34.0f * scale}, 0.3f, brand::BRAND_NAVY, brand::BRAND_NAVY, 0.0f);
-        DrawAlignedText(fonts.bold, "SCIENTIFIC METHOD", {rightCard.x + 22.0f * scale, rightCard.y + 23.0f * scale, 240.0f * scale, 24.0f * scale}, 19.0f * scale, brand::PURE_WHITE, TextAlign::Center);
+        DrawAlignedText(fonts.bold, "BETTER APPROACH", {rightCard.x + 22.0f * scale, rightCard.y + 23.0f * scale, 240.0f * scale, 24.0f * scale}, 19.0f * scale, brand::PURE_WHITE, TextAlign::Center);
         DrawWrappedText(fonts.bold, mc.items[i].fix, {rightCard.x + 24.0f * scale, rightCard.y + 64.0f * scale, rightCard.width - 48.0f * scale, rightCard.height - 76.0f * scale}, 25.0f * scale, 1.3f, brand::BRAND_NAVY, TextAlign::Left);
     }
 
@@ -75,7 +75,7 @@ void RenderMisconceptionScene(
     DrawRoundedCard(hintBar, 0.08f, brand::BRAND_NAVY, brand::BRAND_ORANGE, 2.5f * scale);
     const std::string hint = !mc.hint.empty()
         ? mc.hint
-        : "Fair test rule: change ONE thing, measure pulse rate accurately, and keep everything else the same.";
+        : "Explain what changed and why the new approach works.";
     DrawWrappedText(fonts.bold, hint, {hintBar.x + 32.0f * scale, hintBar.y + 34.0f * scale, hintBar.width - 64.0f * scale, hintBar.height - 48.0f * scale}, 27.0f * scale, 1.3f, brand::PURE_WHITE, TextAlign::Center);
 }
 

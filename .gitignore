@@ -18,6 +18,9 @@ __pycache__/
 # Generated media, temporary jobs & caches
 output/
 render-job.*/
+/organs/
+/artery/
+/anatomy.blend*
 frames/
 *.wav
 *.mp4
