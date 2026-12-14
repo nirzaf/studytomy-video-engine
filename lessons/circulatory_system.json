@@ -11,9 +11,9 @@
     "fps": 30
   },
   "voice": {
-    "engine": "kokoro",
+    "engine": "kitten-tts-2-nano", "fallback": "kitten-tts-2-mini",
     "language": "en-GB",
-    "name": "bf_emma",
+    "name": "Grace",
     "speed": 0.90
   },
   "scenes": [

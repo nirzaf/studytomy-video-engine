@@ -109,6 +109,9 @@ def load_and_validate_lesson(path: Path | str) -> dict[str, Any]:
             data = json.load(fh)
     except json.JSONDecodeError as exc:
         raise LessonValidationError(f"Invalid JSON in {lesson_path}: {exc}") from exc
+    # Migrate older lesson exports without touching the user's original JSON.
+    if isinstance(data, dict) and isinstance(data.get("voice"), dict) and data["voice"].get("engine") == "kokoro":
+        data["voice"].update(engine="kitten-tts-2-nano", fallback="kitten-tts-2-mini", name="Grace")
     return validate_lesson_dict(data)
 
 

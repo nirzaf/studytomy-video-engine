@@ -10,7 +10,7 @@ Code-driven educational video rendering engine turning declarative lesson JSON i
 
 ## Architecture
 - **Core & Renderer (`engine/`)**: C++20 + raylib 5.5 + nlohmann_json v3.11.3, deterministic frame clock (`frameIndex / fps`), reusable educational components (`title_card`, `angle_animation`, `number_line`, `fraction_visual`, `graph_plot`, `practice_question`, `recap_card`).
-- **Narration (`orchestrator/tts.py`)**: Local Kokoro TTS (`en-GB`, `bf_emma`, `0.90` speed) generating per-cue WAV segments with exact sample-count cue alignment and silence insertion.
+- **Narration (`orchestrator/tts.py`)**: Kitten TTS 2 Nano with Kitten TTS 2 Mini fallback (Grace, 24 kHz) generating per-cue WAV segments with exact sample-count cue alignment and silence insertion.
 - **Orchestration & Assembly (`orchestrator/`)**: JSON Schema validation (`schemas/`), WebVTT caption generation, content-addressed caching, atomic output publishing, FFmpeg H.264/AAC/BT.709 encoding, and FFprobe verification.
 
 ## Studytomy Video Color System
@@ -61,7 +61,7 @@ uv run --python 3.12 scripts/daytona_spot.py lessons/cylinder.json
 
 The runner requests one Spot RTX 4090 or L40S and checks the response before
 uploading the selected lesson and engine source files. It has no on-demand
-fallback. The GPU accelerates Blender Cycles. The job uses Kokoro for speech,
+fallback. The GPU accelerates Blender Cycles. The job uses Kitten TTS 2 Nano with Mini fallback for speech,
 raylib for composition and FFmpeg for encoding. It downloads a SHA-256
 verified package into output/<lesson-id>/studytomy-<job-id>/ and requests
 deletion in a finally block. A 35-minute sandbox TTL limits orphaned runs.

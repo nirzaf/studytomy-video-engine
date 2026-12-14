@@ -26,6 +26,7 @@ def compute_cache_key(
         "preset": preset,
         "lesson": lesson,
         "mock_tts": mock_tts,
+        "speech_pipeline": hashlib.sha256(Path(__file__).with_name("tts.py").read_bytes()).hexdigest(),
         "keep_frames": keep_frames,
         "logo_sha256": hashlib.sha256((PALETTE_PATH.parent / "Logo-03.png").read_bytes()).hexdigest(),
         "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),

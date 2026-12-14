@@ -9,7 +9,7 @@ Subject and year — [use the lesson plan]
 Topic — [use the lesson title]
 Learning objective — [choose one measurable outcome]
 Target duration — [3–5 minutes, adjusted to the material]
-Language and voice — [British English, warm teacher, bf_emma]
+Language and voice — [English, Grace, Kitten TTS 2 Nano with Kitten TTS 2 Mini fallback]
 Delivery — [script and preview only / full production video]
 Destination — Keep all generated files in Videos/Studytomy/<lesson-id>/<render-id>/ and upload the same files to Dropbox /Studytomy Videos/<lesson-id>/<render-id>/ for every lesson. Follow AGENTS.md, including connector delivery when the receipt says pending. Verify both copies. Preserve earlier renders.
 

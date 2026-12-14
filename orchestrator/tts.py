@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import re
-import os
+import logging
 import numpy as np
 import soundfile as sf
 
@@ -34,14 +34,21 @@ class NarrationResult:
     voice_speed: float
     language: str
     mocked: bool = False
+    model: str = "mock"
+    fallback_reason: str | None = None
 
 
-def _lang_code_from_bcp47(language: str) -> str:
-    if language.lower().startswith("en-gb"):
-        return "b"
-    if language.lower().startswith("en-us"):
-        return "a"
-    return "b"
+PRIMARY = "kitten-tts-2-nano"
+FALLBACK = "kitten-tts-2-mini"
+
+
+class SpeechError(RuntimeError):
+    pass
+
+
+def _load_model(model):
+    from kittenml import KittenTTS
+    return KittenTTS("KittenML/" + model)
 
 
 def _synthesize_mock_clip(text: str, speed: float) -> np.ndarray:
@@ -52,16 +59,6 @@ def _synthesize_mock_clip(text: str, speed: float) -> np.ndarray:
     # Soft 220 Hz tone envelope so audio stream is non-silent in tests
     env = np.minimum(1.0, np.minimum(t * 20.0, (duration - t) * 20.0)).astype(np.float32)
     return (0.05 * np.sin(2.0 * np.pi * 220.0 * t) * env).astype(np.float32)
-
-
-def _synthesize_kokoro_clip(pipeline: Any, text: str, voice: str, speed: float) -> np.ndarray:
-    chunks = [
-        np.asarray(audio, dtype=np.float32)
-        for _, _, audio in pipeline(text, voice=voice, speed=speed)
-    ]
-    if not chunks:
-        raise RuntimeError(f"Kokoro returned no audio for text: {text!r}")
-    return np.concatenate(chunks).astype(np.float32)
 
 
 def mix_journey(audio: np.ndarray, cues: list[AudioCue], *, heartbeat=True, transitions=True) -> np.ndarray:
@@ -96,16 +93,34 @@ def generate_lesson_narration(
     mock: bool = False,
 ) -> NarrationResult:
     """Generate per-cue narration WAV and exact sample-derived cue intervals."""
+    if mock:
+        return _generate(lesson, out_wav, None, "mock")
+    reason = None
+    for model in (PRIMARY, FALLBACK):
+        try:
+            pipeline = _load_model(model)
+        except Exception as exc:
+            detail = f": missing {exc.name}" if isinstance(exc, ModuleNotFoundError) else ""
+            failure = f"{model} load failed ({type(exc).__name__}{detail})"
+        else:
+            try:
+                return _generate(lesson, out_wav, pipeline, model, reason)
+            except SpeechError as exc:
+                failure = str(exc)
+            finally:
+                del pipeline
+        if model == FALLBACK:
+            raise SpeechError(f"{reason}. {failure}. No narration was published.")
+        reason = failure
+        logging.warning("%s. Restarting narration with %s", reason, FALLBACK)
+
+
+def _generate(lesson, out_wav, pipeline, model, reason=None):
+    mock = model == "mock"
     voice_cfg = lesson.get("voice", {})
     language = str(voice_cfg.get("language", "en-GB"))
-    voice_name = str(voice_cfg.get("name", "bf_emma"))
+    voice_name = str(voice_cfg.get("name", "Grace"))
     voice_speed = float(voice_cfg.get("speed", 0.90))
-
-    pipeline = None
-    if not mock:
-        from kokoro import KPipeline
-
-        pipeline = KPipeline(lang_code=_lang_code_from_bcp47(language), device=os.getenv("STUDYTOMY_TTS_DEVICE"))
 
     segments: list[np.ndarray] = []
     cues: list[AudioCue] = []
@@ -147,9 +162,12 @@ def generate_lesson_narration(
         speed = override if override is not None else min(1.4, max(.6, speed))
         if mock:
             return _synthesize_mock_clip(text, speed)
-        clip = _synthesize_kokoro_clip(pipeline, text, voice_name, speed)
-        if not np.isfinite(clip).all() or np.max(np.abs(clip), initial=0) < .001:
-            raise ValueError(f"Silent or invalid speech for {text[:45]}")
+        try:
+            clip = np.asarray(pipeline.generate(text, voice=voice_name, speed=speed), dtype=np.float32)
+            if clip.ndim != 1 or not np.isfinite(clip).all() or np.max(np.abs(clip), initial=0) < .001:
+                raise ValueError("Silent or invalid speech")
+        except Exception as exc:
+            raise SpeechError(f"{model} failed on cue {len(cues)+1} ({type(exc).__name__})") from exc
         return clip
 
     # Small clean lead-in silence
@@ -224,4 +242,6 @@ def generate_lesson_narration(
         voice_speed=voice_speed,
         language=language,
         mocked=mock,
+        model=model,
+        fallback_reason=reason,
     )

@@ -60,6 +60,10 @@ def report(folder, rate):
         f"- {quality['caption_cues']} caption cues, {timing['render']['frames']} rendered frames",
         f"- SHA-256 {digest}",
     ])
+    if speech := manifest.get("narration"):
+        lines.append(f"- Narration by {speech['voice']} using {speech['model']}")
+        if speech.get("fallback_reason"):
+            lines.append(f"- Fallback cause — {speech['fallback_reason']}")
     return "\n".join(lines)+"\n"
 
 

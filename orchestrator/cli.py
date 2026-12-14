@@ -123,6 +123,8 @@ def run_render_job(
             "cache_key": cache_key,
             "cache_hit": False,
             "mock_tts": narration.mocked,
+            "narration": {"model": narration.model, "voice": narration.voice_name,
+                          "fallback_reason": narration.fallback_reason},
             "geometry_tools": tools,
             "geometry_views": {s["id"]: s["params"]["views"] for s in timeline["scenes"]
                                if s["type"] == "precision_geometry"},

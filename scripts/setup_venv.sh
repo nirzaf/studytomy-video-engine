@@ -12,9 +12,9 @@ fi
 
 "$VENV_DIR/bin/python" -m pip install --upgrade pip
 "$VENV_DIR/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-"$VENV_DIR/bin/python" -m pip install kokoro soundfile numpy jsonschema pytest
+"$VENV_DIR/bin/python" -m pip install --extra-index-url https://download.pytorch.org/whl/cpu kittenml==0.9.9 soundfile numpy jsonschema pytest
 "$VENV_DIR/bin/python" -m pip install --no-deps -e .
 
-"$VENV_DIR/bin/python" -c "from kokoro import KPipeline; print('KOKORO_IMPORT_OK')"
+"$VENV_DIR/bin/python" -c "from kittenml import KittenTTS; print('KITTEN_IMPORT_OK')"
 "$VENV_DIR/bin/python" -m pip freeze > "$ROOT_DIR/requirements.txt"
 df -h / /mnt/c

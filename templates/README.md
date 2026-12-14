@@ -59,13 +59,13 @@ The filename becomes the lesson ID. Use lowercase letters, digits, hyphens and u
 |---|---|
 | text | Caption and default speech. Aim for one or two short lines on a phone. |
 | say | Optional spoken wording for notation, abbreviations or difficult names. |
-| speed | Optional absolute Kokoro rate from 0.6 to 1.4. The default varies with punctuation. |
+| speed | Optional absolute speech rate from 0.6 to 1.4. The default varies with punctuation. |
 | pause | Seconds after this line, from 0 to 12. The scene end pause is separate. |
 | reveal | On a title or recap card, introduce one item at the audio onset. Use up to four, with no separate bullets. Keep labels short. |
 | focusLines | For vessels or animal comparisons, give the line numbers where items two and three start, such as [3, 5]. For the double loop, give the last three step starts. Count from 1. |
 | studio | Enables sentence pacing, optional transition sounds, loudness mastering, chapters and selectable English captions. Use transitions false for speech only. |
 
-For ordinary narration, a plain string also works. Question scenes use a string, a separate answerNarration and thinkingTimeSeconds. Use voice.name and voice.language together. The default is British English bf_emma. Verify the chosen voice is available in Kokoro. No background music is added.
+For ordinary narration, a plain string also works. Question scenes use a string, a separate answerNarration and thinkingTimeSeconds. Use voice.name and voice.language together. The default is Grace on Kitten TTS 2 Nano. Mini retries the whole lesson with Grace if Nano fails to load or produces invalid speech. Select a voice supported by both models. The English locale controls script conventions and does not guarantee a British accent. Check manifest.json under narration for the model and fallback reason. Use --no-cache to retry Nano after a successful Mini render. No background music is added.
 
 ## Visual choices
 

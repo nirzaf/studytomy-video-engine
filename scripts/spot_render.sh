@@ -20,15 +20,15 @@ echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.
 tar xf blender.tar.xz
 export BLENDER_BIN="$PWD/blender-4.3.2-linux-x64/blender"
 fi
-export STUDYTOMY_TTS_DEVICE=cuda
 export STUDYTOMY_CUDA=1 OMP_NUM_THREADS=4
 cmake -S . -B build-linux -DCMAKE_BUILD_TYPE=Release
 cmake --build build-linux -j 6
 ctest --test-dir build-linux --output-on-failure
-python -m venv --system-site-packages .venv
+python -m venv .venv
 source .venv/bin/activate
 export HF_HUB_DISABLE_XET=1 HF_HUB_DOWNLOAD_TIMEOUT=90
-python -m pip install --disable-pip-version-check jsonschema soundfile kokoro==0.9.4 'transformers<5'
+command -v uv >/dev/null || python -m pip install uv
+uv pip install --torch-backend cpu jsonschema soundfile kittenml==0.9.9
 if [ "$journey" = 1 ]; then
     date +%s > /tmp/blender-start
     "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 -P backends/blender/journey.py

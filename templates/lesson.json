@@ -7,7 +7,7 @@
   "theme": "studytomy",
   "studio": {"cyclesSamples": 128, "transitions": true, "sentencePause": 0.18, "questionPause": 0.65},
   "video": {"width": 3840, "height": 2160, "fps": 60},
-  "voice": {"engine": "kokoro", "language": "en-GB", "name": "bf_emma", "speed": 0.94},
+  "voice": {"engine": "kitten-tts-2-nano", "fallback": "kitten-tts-2-mini", "language": "en-GB", "name": "Grace", "speed": 0.94},
   "scenes": [
     {
       "id": "hook", "type": "title_card", "title": "Choosing a vivid verb",
