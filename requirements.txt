@@ -68,7 +68,7 @@ rich==15.0.0
 rpds-py==2026.9.1
 safetensors==0.8.0
 segments==2.4.0
-setuptools==78.1.0
+setuptools==84.1.0
 shellingham==1.5.4
 smart_open==10.0.4
 soundfile==0.14.0
